@@ -116,7 +116,9 @@ class TransactionImportController extends Controller
             'col_expense' => 'nullable|integer|min:0',
             'type_mode' => 'required|in:sign,income,expense',
             'wallet_id' => 'required|integer',
-            'owner_id' => 'required|integer'
+            'owner_id' => 'required|integer',
+            'income_category_id' => 'nullable|integer',
+            'expense_category_id' => 'nullable|integer'
         ]);
 
         $token = (string) $request->input('token');
@@ -139,7 +141,9 @@ class TransactionImportController extends Controller
             'expense' => $request->filled('col_expense') ? (int) $request->input('col_expense') : null,
             'mode' => $request->input('type_mode'),
             'wallet_id' => (int) $request->input('wallet_id'),
-            'owner_id' => (int) $request->input('owner_id')
+            'owner_id' => (int) $request->input('owner_id'),
+            'income_category_id' => $request->filled('income_category_id') ? (int) $request->input('income_category_id') : null,
+            'expense_category_id' => $request->filled('expense_category_id') ? (int) $request->input('expense_category_id') : null
         ];
 
         if ($guess['amount_mode'] === 'single')
@@ -176,6 +180,26 @@ class TransactionImportController extends Controller
         if (!$wallet || !$owner)
         {
             return $this->renderMap($token, $grid, $guess, null, 'Wallet atau pemilik dana default tidak valid.');
+        }
+
+        $incomeCategory = $guess['income_category_id']
+            ? Category::where('id', $guess['income_category_id'])
+                ->where('family_id', $familyId)
+                ->where('type', 'income')
+                ->first()
+            : null;
+
+        $expenseCategory = $guess['expense_category_id']
+            ? Category::where('id', $guess['expense_category_id'])
+                ->where('family_id', $familyId)
+                ->where('type', 'expense')
+                ->first()
+            : null;
+
+        if (($guess['income_category_id'] && !$incomeCategory)
+            || ($guess['expense_category_id'] && !$expenseCategory))
+        {
+            return $this->renderMap($token, $grid, $guess, null, 'Kategori pemasukan atau pengeluaran tidak valid.');
         }
 
         $rows = [];
@@ -273,7 +297,9 @@ class TransactionImportController extends Controller
                 'amount' => abs($amount),
                 'type' => $type,
                 'wallet_id' => $wallet->id,
-                'category_id' => null,
+                'category_id' => $type === 'income'
+                    ? ($incomeCategory ? $incomeCategory->id : null)
+                    : ($expenseCategory ? $expenseCategory->id : null),
                 'owner_id' => $owner->id,
                 'skip' => false,
                 'dup' => false,
@@ -366,19 +392,14 @@ class TransactionImportController extends Controller
             $todo[] = $row;
         }
 
-        // Urut tanggal; pada tanggal sama, pemasukan lebih dulu agar saldo pemilik cukup.
+        // Pertahankan urutan baris Excel agar urutan transaksi dalam tanggal yang sama tidak berubah.
         usort($todo, function ($a, $b) {
             if ($a['date'] !== $b['date'])
             {
                 return strcmp($a['date'], $b['date']);
             }
 
-            if ($a['type'] !== $b['type'])
-            {
-                return $a['type'] === 'income' ? -1 : 1;
-            }
-
-            return $a['id'] - $b['id'];
+            return $a['src'] - $b['src'];
         });
 
         $user = $request->user();
@@ -500,6 +521,12 @@ class TransactionImportController extends Controller
             ->orderBy('nama')
             ->get(['id', 'nama']);
 
+        $categories = Category::where('family_id', $familyId)
+            ->whereIn('type', ['income', 'expense'])
+            ->orderBy('type')
+            ->orderBy('nama')
+            ->get(['id', 'nama', 'type']);
+
         return view('transaction.import_map', [
             'token' => $token,
             'filename' => $filename,
@@ -510,6 +537,7 @@ class TransactionImportController extends Controller
             'guess' => $guess,
             'wallets' => $wallets,
             'familyUsers' => $familyUsers,
+            'categories' => $categories,
             'defaultOwnerId' => isset($guess['owner_id']) ? $guess['owner_id'] : (int) auth()->id(),
             'defaultWalletId' => isset($guess['wallet_id']) ? $guess['wallet_id'] : null,
             'totalRows' => count($grid)
@@ -689,7 +717,7 @@ class TransactionImportController extends Controller
                 }
             }
 
-            if ($suggested)
+            if ($suggested && empty($row['category_id']))
             {
                 $row['category_id'] = $suggested;
                 $row['sug'] = true;

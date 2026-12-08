@@ -229,6 +229,30 @@
                     </select>
                 </div>
 
+                <div class="transaction-field">
+                    <label for="incomeCategoryId">Kategori pemasukan</label>
+                    <select name="income_category_id" id="incomeCategoryId">
+                        <option value="">Pilih nanti pada pemeriksaan</option>
+                        @foreach($categories->where('type', 'income') as $category)
+                            <option value="{{ $category->id }}" {{ (int) ($guess['income_category_id'] ?? 0) === (int) $category->id ? 'selected' : '' }}>
+                                {{ $category->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="transaction-field">
+                    <label for="expenseCategoryId">Kategori pengeluaran</label>
+                    <select name="expense_category_id" id="expenseCategoryId">
+                        <option value="">Pilih nanti pada pemeriksaan</option>
+                        @foreach($categories->where('type', 'expense') as $category)
+                            <option value="{{ $category->id }}" {{ (int) ($guess['expense_category_id'] ?? 0) === (int) $category->id ? 'selected' : '' }}>
+                                {{ $category->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
             </div>
 
         </section>
