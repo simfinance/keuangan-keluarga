@@ -10,9 +10,7 @@ use App\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+use Maatwebsite\ExcelFacades\Excel;
 
 /**
  * Import transaksi dari Excel/CSV.
@@ -781,18 +779,18 @@ class TransactionImportController extends Controller
 
     private function readSpreadsheet($path)
     {
-        $reader = IOFactory::createReaderForFile($path);
+        // Gunakan Laravel Excel (Maatwebsite) untuk membaca workbook.
+        // Package ini mengelola proses pembacaan melalui PhpSpreadsheet
+        // dengan versi dependensi yang kompatibel dengan PHP 7.4.
+        $sheets = Excel::toArray(new \stdClass(), $path);
 
-        if (method_exists($reader, 'setReadDataOnly'))
+        if (empty($sheets) || !isset($sheets[0]) || !is_array($sheets[0]))
         {
-            $reader->setReadDataOnly(false);
+            return [];
         }
 
-        $spreadsheet = $reader->load($path);
-        $sheet = $spreadsheet->getActiveSheet();
-
-        $highestRow = (int) $sheet->getHighestDataRow();
-        $highestCol = Coordinate::columnIndexFromString($sheet->getHighestDataColumn());
+        $sheet = $sheets[0];
+        $highestRow = count($sheet);
 
         if ($highestRow > self::MAX_ROWS + 60)
         {
@@ -801,58 +799,24 @@ class TransactionImportController extends Controller
 
         $grid = [];
 
-        for ($r = 1; $r <= $highestRow; $r++)
+        foreach ($sheet as $index => $row)
         {
+            if (!is_array($row))
+            {
+                continue;
+            }
+
             $cells = [];
             $blank = true;
 
-            for ($c = 1; $c <= $highestCol; $c++)
+            foreach ($row as $value)
             {
-                $cell = $sheet->getCell(Coordinate::stringFromColumnIndex($c) . $r);
-                $value = $cell->getValue();
-
-                if ($cell->isFormula())
-                {
-                    // Jangan hitung ulang formula Excel saat import.
-                    // Formula pada kolom bantu (misalnya saldo berjalan) dapat
-                    // memicu error evaluator jika file tidak memiliki cached value.
-                    // Kolom formula yang tidak memiliki nilai tersimpan dianggap kosong.
-                    try
-                    {
-                        $value = $cell->getOldCalculatedValue();
-                    }
-                    catch (\Throwable $e)
-                    {
-                        $value = null;
-                    }
-                }
-
-                // Tangani tanggal native dari PhpSpreadsheet terlebih dahulu.
-                // Beberapa file Excel menyimpan tanggal sebagai DateTime object,
-                // bukan serial number, sehingga tidak boleh diproses sebagai string.
                 if ($value instanceof \DateTimeInterface)
                 {
                     $value = $value->format('Y-m-d');
                 }
-                elseif ($value !== null && is_numeric($value))
-                {
-                    try
-                    {
-                        if (ExcelDate::isDateTime($cell))
-                        {
-                            $value = ExcelDate::excelToDateTimeObject($value)->format('Y-m-d');
-                        }
-                    }
-                    catch (\Throwable $e)
-                    {
-                        // Biarkan nilai mentah agar dapat diperiksa pada tahap mapping.
-                    }
-                }
                 elseif (is_object($value))
                 {
-                    // Jangan memaksa objek non-tanggal menjadi string.
-                    // Nilai yang tidak dikenal dianggap kosong agar satu sel
-                    // tidak menggagalkan pembacaan seluruh workbook.
                     $value = method_exists($value, '__toString')
                         ? (string) $value
                         : '';
@@ -865,7 +829,7 @@ class TransactionImportController extends Controller
                         $value = mb_convert_encoding($value, 'UTF-8', 'Windows-1252');
                     }
 
-                    $value = trim(str_replace("\xC2\xA0", ' ', $value));
+                    $value = trim(str_replace("\\xC2\\xA0", ' ', $value));
                 }
                 elseif (is_bool($value))
                 {
@@ -886,12 +850,12 @@ class TransactionImportController extends Controller
 
             if (!$blank)
             {
-                $grid[] = ['r' => $r, 'c' => $cells];
+                $grid[] = [
+                    'r' => $index + 1,
+                    'c' => $cells
+                ];
             }
         }
-
-        $spreadsheet->disconnectWorksheets();
-        unset($spreadsheet);
 
         return $grid;
     }
@@ -902,9 +866,24 @@ class TransactionImportController extends Controller
 
     private function parseDate($value)
     {
-        if ($value === null || is_int($value) || is_float($value))
+        if ($value === null || $value === '')
         {
             return null;
+        }
+
+        // Maatwebsite Excel mengembalikan tanggal Excel sebagai serial number.
+        if (is_int($value) || is_float($value) || (is_string($value) && is_numeric($value)))
+        {
+            try
+            {
+                $date = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject((float) $value);
+
+                return $date->format('Y-m-d');
+            }
+            catch (\Throwable $e)
+            {
+                return null;
+            }
         }
 
         $s = trim((string) $value);
