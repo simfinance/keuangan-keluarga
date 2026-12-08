@@ -1,0 +1,6 @@
+@extends('errors.layout')
+@section('title', 'Ada kendala pada sistem')
+@section('code', '500 · GANGGUAN SISTEM')
+@section('heading', 'Ada kendala pada sistem')
+@section('message', 'Terjadi masalah saat memproses permintaan Anda. Silakan coba lagi beberapa saat lagi.')
+@section('symbol', '!')

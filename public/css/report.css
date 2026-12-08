@@ -1,0 +1,1153 @@
+.report-page
+{
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 18px 110px;
+}
+
+.report-header
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 22px;
+}
+
+.report-eyebrow
+{
+    color: #55d6ff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+}
+
+.report-header h1
+{
+    margin: 0;
+    color: #ffffff;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.report-header p
+{
+    margin: 7px 0 0;
+    color: #8392a6;
+    font-size: 13px;
+}
+
+.report-filter
+{
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    padding: 14px;
+    margin-bottom: 18px;
+    background: rgba(12, 25, 43, 0.72);
+    border: 1px solid rgba(96, 145, 190, 0.18);
+    border-radius: 16px;
+}
+
+.report-filter-field
+{
+    min-width: 0;
+}
+
+.report-filter-field label
+{
+    display: block;
+    margin-bottom: 6px;
+    color: #78899d;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.report-filter-field input,
+.report-filter-field select
+{
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid rgba(101, 145, 183, 0.2);
+    border-radius: 10px;
+    outline: none;
+    background: rgba(4, 13, 25, 0.75);
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.report-filter-field input:focus,
+.report-filter-field select:focus
+{
+    border-color: rgba(74, 210, 255, 0.55);
+    box-shadow: 0 0 0 3px rgba(74, 210, 255, 0.06);
+}
+
+.report-filter-button
+{
+    align-self: end;
+    height: 42px;
+    padding: 0 18px;
+    border: 1px solid rgba(73, 214, 255, 0.38);
+    border-radius: 10px;
+    background: rgba(32, 155, 205, 0.12);
+    color: #7ce2ff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.report-filter-button:hover
+{
+    background: rgba(32, 155, 205, 0.2);
+}
+
+.report-card-grid
+{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.report-card
+{
+    min-height: 145px;
+    padding: 18px;
+    border: 1px solid rgba(92, 139, 181, 0.18);
+    border-radius: 16px;
+    background: linear-gradient(
+        145deg,
+        rgba(16, 32, 52, 0.9),
+        rgba(7, 17, 30, 0.88)
+    );
+}
+
+.report-card-income
+{
+    border-color: rgba(68, 215, 171, 0.22);
+}
+
+.report-card-expense
+{
+    border-color: rgba(255, 103, 126, 0.22);
+}
+
+.report-card-label
+{
+    color: #718196;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.report-card-value
+{
+    margin-top: 12px;
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+.report-card-income .report-card-value
+{
+    color: #5ee1bd;
+}
+
+.report-card-expense .report-card-value
+{
+    color: #ff8397;
+}
+
+.report-card-description
+{
+    margin-top: 9px;
+    color: #6d7e92;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.report-section-grid
+{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.report-menu-card
+{
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 84px;
+    padding: 16px;
+    border: 1px solid rgba(92, 139, 181, 0.18);
+    border-radius: 15px;
+    background: rgba(12, 25, 43, 0.72);
+    text-decoration: none;
+    transition: 0.18s ease;
+}
+
+.report-menu-card:hover
+{
+    border-color: rgba(82, 210, 255, 0.4);
+    transform: translateY(-1px);
+}
+
+.report-menu-icon
+{
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    border: 1px solid rgba(81, 207, 255, 0.25);
+    border-radius: 11px;
+    background: rgba(45, 174, 222, 0.08);
+    color: #64dfff;
+    font-size: 19px;
+}
+
+.report-menu-card strong
+{
+    display: block;
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.report-menu-card span
+{
+    display: block;
+    margin-top: 4px;
+    color: #708095;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.report-section
+{
+    margin-bottom: 18px;
+    padding: 18px;
+    border: 1px solid rgba(92, 139, 181, 0.18);
+    border-radius: 16px;
+    background: rgba(9, 21, 36, 0.75);
+}
+
+.report-section-header
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.report-section-eyebrow
+{
+    color: #55d6ff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+}
+
+.report-section-header h2
+{
+    margin: 4px 0 0;
+    color: #ffffff;
+    font-size: 17px;
+}
+
+.report-section-link
+{
+    color: #67dfff;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.report-count
+{
+    color: #718399;
+    font-size: 11px;
+}
+
+.wallet-report-list
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.wallet-report-item
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 2px;
+    border-bottom: 1px solid rgba(93, 132, 164, 0.1);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.wallet-report-item:last-child
+{
+    border-bottom: 0;
+}
+
+.wallet-report-name
+{
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+}
+
+.wallet-report-dot
+{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #54d8ff;
+    box-shadow: 0 0 10px rgba(84, 216, 255, 0.6);
+}
+
+.wallet-report-item strong
+{
+    color: #dce7f3;
+    font-size: 13px;
+}
+
+.report-transaction-list
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.report-transaction-item
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(93, 132, 164, 0.1);
+}
+
+.report-transaction-item:last-child
+{
+    border-bottom: 0;
+}
+
+.report-transaction-title
+{
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.report-transaction-meta
+{
+    margin-top: 4px;
+    color: #708095;
+    font-size: 10px;
+}
+
+.report-transaction-amount
+{
+    color: #b6c5d6;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.report-transaction-amount.positive
+{
+    color: #5ee1bd;
+}
+
+.report-transaction-amount.negative
+{
+    color: #ff8397;
+}
+
+.report-info-grid
+{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.report-info-item
+{
+    padding: 15px;
+    border: 1px solid rgba(92, 139, 181, 0.14);
+    border-radius: 14px;
+    background: rgba(10, 23, 39, 0.65);
+}
+
+.report-info-item span
+{
+    display: block;
+    color: #738398;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.report-info-item strong
+{
+    display: block;
+    margin-top: 8px;
+    color: #dce8f4;
+    font-size: 15px;
+}
+
+.report-info-item small
+{
+    display: block;
+    margin-top: 5px;
+    color: #617287;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.report-selected-wallet
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+    padding: 18px;
+    border: 1px solid rgba(77, 211, 255, 0.22);
+    border-radius: 16px;
+    background: linear-gradient(
+        135deg,
+        rgba(21, 58, 78, 0.42),
+        rgba(8, 22, 38, 0.85)
+    );
+}
+
+.report-selected-wallet span
+{
+    display: block;
+    color: #62dfff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.report-selected-wallet strong
+{
+    display: block;
+    margin-top: 4px;
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.report-selected-wallet-balance
+{
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.wallet-mutation-list,
+.global-mutation-list,
+.category-summary-list
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.wallet-mutation-item
+{
+    display: grid;
+    grid-template-columns: 75px 1fr auto;
+    gap: 15px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(93, 132, 164, 0.1);
+}
+
+.wallet-mutation-item:last-child,
+.global-mutation-item:last-child,
+.category-summary-item:last-child
+{
+    border-bottom: 0;
+}
+
+.wallet-mutation-date
+{
+    color: #6d7f93;
+    font-size: 11px;
+}
+
+.wallet-mutation-content strong
+{
+    display: block;
+    color: #ffffff;
+    font-size: 12px;
+}
+
+.wallet-mutation-content span
+{
+    display: block;
+    margin-top: 4px;
+    color: #6f8195;
+    font-size: 10px;
+}
+
+.wallet-mutation-content small
+{
+    display: block;
+    margin-top: 4px;
+    color: #5c6d81;
+    font-size: 10px;
+}
+
+.wallet-mutation-amount
+{
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.mutation-positive
+{
+    color: #5ee1bd;
+}
+
+.mutation-negative
+{
+    color: #ff8397;
+}
+
+.mutation-transfer
+{
+    color: #68d8ff;
+}
+
+.mutation-neutral
+{
+    color: #a4b2c2;
+}
+
+.global-mutation-item
+{
+    display: grid;
+    grid-template-columns: 70px 1fr auto;
+    gap: 15px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(93, 132, 164, 0.1);
+}
+
+.global-mutation-date
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.global-mutation-date strong
+{
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.global-mutation-date span
+{
+    color: #627388;
+    font-size: 9px;
+    text-transform: uppercase;
+}
+
+.global-mutation-main strong
+{
+    display: block;
+    color: #ffffff;
+    font-size: 12px;
+}
+
+.global-mutation-main span
+{
+    display: block;
+    margin-top: 3px;
+    color: #62d8ff;
+    font-size: 10px;
+}
+
+.global-mutation-main small
+{
+    display: block;
+    margin-top: 4px;
+    color: #64768b;
+    font-size: 10px;
+}
+
+.global-mutation-amount
+{
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.category-report-grid
+{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.category-summary-item
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(93, 132, 164, 0.1);
+}
+
+.category-summary-main strong
+{
+    display: block;
+    color: #ffffff;
+    font-size: 12px;
+}
+
+.category-summary-main span
+{
+    display: block;
+    margin-top: 4px;
+    color: #627489;
+    font-size: 10px;
+}
+
+.category-summary-value
+{
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.category-summary-value.positive
+{
+    color: #5ee1bd;
+}
+
+.category-summary-value.negative
+{
+    color: #ff8397;
+}
+
+.report-note
+{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px;
+    border: 1px solid rgba(92, 139, 181, 0.12);
+    border-radius: 13px;
+    background: rgba(9, 20, 34, 0.55);
+}
+
+.report-note strong
+{
+    color: #8b9bae;
+    font-size: 11px;
+}
+
+.report-note span
+{
+    color: #617287;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.report-empty
+{
+    padding: 22px 5px;
+    color: #617287;
+    font-size: 11px;
+    text-align: center;
+}
+
+.report-empty-panel
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    padding: 30px;
+    border: 1px dashed rgba(91, 139, 180, 0.22);
+    border-radius: 16px;
+    background: rgba(8, 20, 34, 0.55);
+    text-align: center;
+}
+
+.report-empty-panel strong
+{
+    color: #dce7f2;
+    font-size: 14px;
+}
+
+.report-empty-panel span
+{
+    margin-top: 6px;
+    color: #627489;
+    font-size: 11px;
+}
+
+@media (max-width: 900px)
+{
+    .report-card-grid
+    {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .report-section-grid
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .report-info-grid
+    {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px)
+{
+    .report-page
+    {
+        padding: 18px 14px 100px;
+    }
+
+    .report-header h1
+    {
+        font-size: 23px;
+    }
+
+    .report-filter
+    {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .report-filter-button
+    {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .report-card-grid
+    {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .report-card
+    {
+        min-height: 125px;
+        padding: 14px;
+    }
+
+    .report-card-value
+    {
+        font-size: 16px;
+    }
+
+    .report-card-description
+    {
+        font-size: 10px;
+    }
+
+    .category-report-grid
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .wallet-mutation-item
+    {
+        grid-template-columns: 58px 1fr;
+        gap: 9px;
+    }
+
+    .wallet-mutation-amount
+    {
+        grid-column: 2;
+    }
+
+    .global-mutation-item
+    {
+        grid-template-columns: 48px 1fr;
+        gap: 10px;
+    }
+
+    .global-mutation-amount
+    {
+        grid-column: 2;
+    }
+
+    .report-selected-wallet
+    {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .report-selected-wallet-balance
+    {
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 430px)
+{
+    .report-filter
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .report-filter-button
+    {
+        grid-column: auto;
+    }
+
+    .report-card-grid
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .report-card
+    {
+        min-height: auto;
+    }
+}
+
+/* =========================================================
+   SALDO AKTUAL & PORSI PEMILIK
+   ========================================================= */
+
+.report-section-subtitle
+{
+    margin: 5px 0 0;
+    color: #687b90;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.report-audit-summary
+{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.report-audit-total
+{
+    padding: 14px;
+    border: 1px solid rgba(92, 139, 181, 0.15);
+    border-radius: 13px;
+    background: rgba(7, 18, 31, 0.65);
+}
+
+.report-audit-total span
+{
+    display: block;
+    color: #718398;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.report-audit-total strong
+{
+    display: block;
+    margin-top: 7px;
+    color: #ffffff;
+    font-size: 15px;
+}
+
+.report-audit-total small
+{
+    display: block;
+    margin-top: 5px;
+    color: #687b90;
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+.report-audit-total.is-balanced
+{
+    border-color: rgba(76, 218, 180, 0.25);
+}
+
+.report-audit-total.is-balanced strong
+{
+    color: #5ee1bd;
+}
+
+.report-audit-total.is-different
+{
+    border-color: rgba(255, 112, 134, 0.28);
+}
+
+.report-audit-total.is-different strong
+{
+    color: #ff8397;
+}
+
+.wallet-owner-audit-list
+{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.wallet-owner-audit-card
+{
+    padding: 15px;
+    border: 1px solid rgba(92, 139, 181, 0.14);
+    border-radius: 14px;
+    background: rgba(7, 18, 31, 0.55);
+}
+
+.wallet-owner-audit-header
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(93, 132, 164, 0.1);
+}
+
+.wallet-audit-label
+{
+    display: block;
+    color: #55d6ff;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.wallet-owner-audit-header > div:first-child strong
+{
+    display: block;
+    margin-top: 4px;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.wallet-audit-balance
+{
+    text-align: right;
+}
+
+.wallet-audit-balance span
+{
+    display: block;
+    color: #6d8095;
+    font-size: 9px;
+}
+
+.wallet-audit-balance strong
+{
+    display: block;
+    margin-top: 3px;
+    color: #67dfff;
+    font-size: 16px;
+}
+
+.wallet-owner-audit-meta
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    color: #6d8095;
+    font-size: 9px;
+}
+
+.wallet-owner-audit-meta strong
+{
+    color: #dce7f3;
+    font-size: 10px;
+}
+
+.wallet-owner-difference
+{
+    margin-left: auto;
+    padding: 4px 7px;
+    border-radius: 7px;
+    font-size: 9px;
+}
+
+.wallet-owner-difference.is-balanced
+{
+    color: #5ee1bd;
+    background: rgba(76, 218, 180, 0.06);
+}
+
+.wallet-owner-difference.is-different
+{
+    color: #ff8397;
+    background: rgba(255, 112, 134, 0.06);
+}
+
+.wallet-owner-balance-list
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.wallet-owner-balance-row
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(93, 132, 164, 0.08);
+}
+
+.wallet-owner-person
+{
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 9px;
+}
+
+.wallet-owner-avatar
+{
+    width: 29px;
+    height: 29px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 29px;
+    border: 1px solid rgba(81, 207, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(45, 174, 222, 0.08);
+    color: #65dfff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.wallet-owner-person > div
+{
+    min-width: 0;
+}
+
+.wallet-owner-person strong
+{
+    display: block;
+    overflow: hidden;
+    color: #dce7f3;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wallet-owner-person small
+{
+    display: block;
+    margin-top: 3px;
+    color: #617287;
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.wallet-owner-balance-value
+{
+    color: #ffffff;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.report-owner-summary
+{
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid rgba(92, 139, 181, 0.13);
+    border-radius: 13px;
+    background: rgba(5, 15, 27, 0.55);
+}
+
+.report-owner-summary-row
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(93, 132, 164, 0.08);
+}
+
+.report-owner-summary-row:last-child
+{
+    border-bottom: 0;
+}
+
+.report-owner-summary-row span
+{
+    color: #aebdcd;
+    font-size: 11px;
+}
+
+.report-owner-summary-row strong
+{
+    color: #ffffff;
+    font-size: 12px;
+}
+
+@media (max-width: 700px)
+{
+    .report-audit-summary
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .wallet-owner-audit-header
+    {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .wallet-audit-balance
+    {
+        text-align: left;
+    }
+
+    .wallet-owner-difference
+    {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 430px)
+{
+    .wallet-owner-balance-row
+    {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .wallet-owner-balance-value
+    {
+        padding-left: 38px;
+    }
+}

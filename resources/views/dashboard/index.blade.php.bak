@@ -1,0 +1,224 @@
+@extends('layouts.dashboard')
+
+@section('title', 'Dashboard')
+
+@section('styles')
+<link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+@endsection
+
+@section('content')
+<div class="dashboard-page">
+
+    <div class="dashboard-welcome">
+        <div class="dashboard-welcome-info">
+            <div class="dashboard-greeting">
+                Selamat datang,
+            </div>
+
+            <h1>{{ auth()->user()->nama }}</h1>
+
+            <div class="dashboard-date">
+                {{ $tanggalHariIni->locale('id')->translatedFormat('l, d F Y') }}
+            </div>
+        </div>
+
+        <a href="{{ route('profile') }}" class="app-profile-button" title="Profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="12" cy="8" r="3"></circle>
+                <path d="M5.5 20c.8-3.2 3-5 6.5-5s5.7 1.8 6.5 5"></path>
+            </svg>
+        </a>
+    </div>
+
+    <section class="dashboard-balance-card">
+        <div class="dashboard-balance-header">
+            <div class="dashboard-balance-label">
+                Total Saldo
+            </div>
+
+            <button
+                type="button"
+                class="dashboard-balance-toggle"
+                title="Sembunyikan saldo"
+                aria-label="Sembunyikan saldo"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path>
+                    <circle cx="12" cy="12" r="2.5"></circle>
+                </svg>
+            </button>
+        </div>
+
+        <div
+            class="dashboard-balance-value"
+            data-balance="Rp {{ number_format($totalSaldo, 0, ',', '.') }}"
+        >
+            Rp {{ number_format($totalSaldo, 0, ',', '.') }}
+        </div>
+
+        <div class="dashboard-balance-caption">
+            Semua dompet
+        </div>
+    </section>
+
+    <section class="dashboard-summary">
+
+        <div class="dashboard-summary-card income">
+            <div class="dashboard-summary-icon">
+                ↑
+            </div>
+
+            <div class="dashboard-summary-content">
+                <div class="dashboard-summary-label">
+                    Pemasukan
+                </div>
+
+                <div class="dashboard-summary-value">
+                    Rp {{ number_format($pemasukan, 0, ',', '.') }}
+                </div>
+
+                <div class="dashboard-summary-period">
+                    Bulan ini
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-summary-card expense">
+            <div class="dashboard-summary-icon">
+                ↓
+            </div>
+
+            <div class="dashboard-summary-content">
+                <div class="dashboard-summary-label">
+                    Pengeluaran
+                </div>
+
+                <div class="dashboard-summary-value">
+                    Rp {{ number_format($pengeluaran, 0, ',', '.') }}
+                </div>
+
+                <div class="dashboard-summary-period">
+                    Bulan ini
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="dashboard-section">
+
+        <div class="dashboard-section-header">
+            <h2>Transaksi Terbaru</h2>
+
+            <a href="{{route('transaction.index')}}">
+                Lihat semua
+            </a>
+        </div>
+
+        @if($transaksiTerbaru->isEmpty())
+
+            <div class="dashboard-empty">
+                <div class="dashboard-empty-icon">
+                    +
+                </div>
+
+                <h3>Belum ada transaksi</h3>
+
+                <p>
+                    Transaksi keluarga akan muncul di sini.
+                </p>
+            </div>
+
+        @else
+
+            <div class="dashboard-transactions">
+
+                @foreach($transaksiTerbaru as $transaksi)
+
+                    @php
+                        $isIncome = in_array($transaksi->type, ['income', 'pemasukan']);
+                    @endphp
+
+                    <div class="dashboard-transaction-item">
+
+                        <div class="dashboard-transaction-icon {{ $isIncome ? 'income' : 'expense' }}">
+                            {{ $isIncome ? '↑' : '↓' }}
+                        </div>
+
+                        <div class="dashboard-transaction-info">
+
+                            <div class="dashboard-transaction-name">
+                                {{ $transaksi->notes ?: 'Transaksi' }}
+                            </div>
+
+                            <div class="dashboard-transaction-meta">
+                                {{ $transaksi->wallet_nama ?: 'Dompet' }}
+                                ·
+                                {{ \Carbon\Carbon::parse($transaksi->date)->locale('id')->translatedFormat('d M Y') }}
+                            </div>
+
+                        </div>
+
+                        <div class="dashboard-transaction-amount {{ $isIncome ? 'income' : 'expense' }}">
+                            {{ $isIncome ? '+' : '-' }}
+                            Rp {{ number_format($transaksi->amount, 0, ',', '.') }}
+                        </div>
+
+                    </div>
+
+                @endforeach
+
+            </div>
+
+        @endif
+
+    </section>
+
+</div>
+@endsection
+
+@section('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const button = document.querySelector('.dashboard-balance-toggle');
+        const balance = document.querySelector('.dashboard-balance-value');
+
+        if (!button || !balance)
+        {
+            return;
+        }
+
+        const icon = button.querySelector('svg');
+
+        button.addEventListener('click', function () {
+            if (balance.classList.contains('is-hidden'))
+            {
+                balance.textContent = balance.dataset.balance;
+                balance.classList.remove('is-hidden');
+
+                button.setAttribute('title', 'Sembunyikan saldo');
+                button.setAttribute('aria-label', 'Sembunyikan saldo');
+
+                icon.innerHTML = `
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"></path>
+                    <circle cx="12" cy="12" r="2.5"></circle>
+                `;
+            }
+            else
+            {
+                balance.classList.add('is-hidden');
+                balance.textContent = '••••••';
+
+                button.setAttribute('title', 'Tampilkan saldo');
+                button.setAttribute('aria-label', 'Tampilkan saldo');
+
+                icon.innerHTML = `
+                    <path d="M3 3l18 18"></path>
+                    <path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6 0 9.5 7 9.5 7a16.5 16.5 0 0 1-3.1 3.8"></path>
+                    <path d="M6.1 6.1C3.8 7.8 2.5 12 2.5 12s3.5 6 9.5 6a9.8 9.8 0 0 0 2.2-.3"></path>
+                `;
+            }
+        });
+    });
+</script>
+@endsection

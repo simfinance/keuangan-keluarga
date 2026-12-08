@@ -1,0 +1,55 @@
+<?php
+
+namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+
+class WalletOwner extends Model
+{
+    protected $table = 'wallet_owners';
+
+    protected $fillable = [
+        'wallet_id',
+        'user_id',
+        'saldo_awal',
+        'status'
+    ];
+
+    protected $casts = [
+        'wallet_id' => 'integer',
+        'user_id' => 'integer',
+        'saldo_awal' => 'integer',
+        'status' => 'boolean'
+    ];
+
+    public function wallet()
+    {
+        return $this->belongsTo(Wallet::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function allocations()
+    {
+        return TransactionAllocation::where('user_id', $this->user_id)
+            ->whereHas('transaction', function ($query) {
+                $query->where('wallet_id', $this->wallet_id);
+            });
+    }
+
+    public function getSaldoAttribute()
+    {
+        $credit = $this->allocations()
+            ->where('direction', 'credit')
+            ->sum('amount');
+
+        $debit = $this->allocations()
+            ->where('direction', 'debit')
+            ->sum('amount');
+
+        return $this->saldo_awal + $credit - $debit;
+    }
+}

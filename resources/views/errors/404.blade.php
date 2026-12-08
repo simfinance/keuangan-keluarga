@@ -1,0 +1,6 @@
+@extends('errors.layout')
+@section('title', 'Halaman tidak ditemukan')
+@section('code', '404 · TIDAK DITEMUKAN')
+@section('heading', 'Halaman tidak ditemukan')
+@section('message', 'Halaman mungkin sudah dipindahkan atau alamat yang Anda masukkan tidak tepat.')
+@section('symbol', '⌕')

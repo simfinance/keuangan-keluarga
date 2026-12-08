@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#080f1d">
+    <meta name="color-scheme" content="dark">
+    <title>Sedang Offline | Keuangan Keluarga</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #080f1d;
+            --panel: rgba(15, 29, 48, .82);
+            --panel-soft: rgba(20, 39, 62, .72);
+            --line: rgba(133, 174, 215, .17);
+            --text: #edf5ff;
+            --muted: #91a8c2;
+            --blue: #398cff;
+            --cyan: #5edbff;
+            --gold: #e4bd69;
+            --green: #4fdfb1;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body { min-height: 100%; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+            overflow-x: hidden;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(35, 113, 211, .22), transparent 42%),
+                radial-gradient(ellipse at 100% 85%, rgba(22, 135, 255, .10), transparent 32%),
+                var(--bg);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: .22;
+            background-image:
+                linear-gradient(rgba(120, 170, 220, .08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(120, 170, 220, .08) 1px, transparent 1px);
+            background-size: 42px 42px;
+            mask-image: linear-gradient(to bottom, black, transparent 88%);
+        }
+
+        .offline-shell {
+            position: relative;
+            z-index: 1;
+            width: min(100%, 470px);
+            margin: auto;
+        }
+
+        .topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 2px 18px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            border: 1px solid rgba(94, 197, 255, .34);
+            border-radius: 12px;
+            color: var(--gold);
+            background: linear-gradient(145deg, rgba(34, 76, 123, .95), rgba(13, 27, 46, .98));
+            box-shadow: 0 0 24px rgba(22, 135, 255, .15), inset 0 1px rgba(255,255,255,.08);
+        }
+
+        .brand-mark svg { width: 22px; height: 22px; }
+
+        .brand-copy { min-width: 0; }
+        .brand-copy strong {
+            display: block;
+            font-size: 12px;
+            letter-spacing: .11em;
+            line-height: 1.35;
+            text-transform: uppercase;
+        }
+        .brand-copy span {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: .04em;
+        }
+
+        .connection-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+            padding: 8px 10px;
+            border: 1px solid rgba(228, 189, 105, .23);
+            border-radius: 999px;
+            color: #e9cb8a;
+            background: rgba(228, 189, 105, .07);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .connection-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 10px rgba(228, 189, 105, .75);
+        }
+
+        .connection-pill.is-online {
+            color: #8af0cf;
+            border-color: rgba(79, 223, 177, .25);
+            background: rgba(79, 223, 177, .07);
+        }
+        .connection-pill.is-online .connection-dot {
+            background: var(--green);
+            box-shadow: 0 0 10px rgba(79, 223, 177, .8);
+        }
+
+        .main-card {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(24px, 6vw, 36px);
+            border: 1px solid rgba(131, 176, 220, .2);
+            border-radius: 28px;
+            background:
+                linear-gradient(145deg, rgba(21, 41, 66, .94), rgba(10, 20, 35, .96) 68%),
+                var(--panel);
+            box-shadow: 0 28px 90px rgba(0, 0, 0, .36), inset 0 1px rgba(255,255,255,.055);
+            text-align: center;
+            isolation: isolate;
+        }
+
+        .main-card::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: -125px;
+            left: 50%;
+            width: 280px;
+            height: 280px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: rgba(30, 130, 255, .18);
+            filter: blur(42px);
+        }
+
+        .main-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(94, 219, 255, .65), transparent);
+        }
+
+        .signal-art {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 154px;
+            height: 154px;
+            margin: 2px auto 25px;
+        }
+
+        .orbit {
+            position: absolute;
+            inset: 8px;
+            border: 1px solid rgba(94, 197, 255, .19);
+            border-radius: 50%;
+        }
+        .orbit.orbit-two {
+            inset: 0;
+            border-style: dashed;
+            border-color: rgba(94, 197, 255, .16);
+            animation: orbit-spin 28s linear infinite;
+        }
+        .orbit.orbit-three {
+            inset: 22px;
+            border-color: rgba(228, 189, 105, .16);
+        }
+
+        .signal-core {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 94px;
+            height: 94px;
+            border: 1px solid rgba(94, 197, 255, .42);
+            border-radius: 28px;
+            color: var(--cyan);
+            background: linear-gradient(145deg, rgba(30, 79, 129, .82), rgba(11, 26, 46, .98));
+            box-shadow: 0 0 40px rgba(22, 135, 255, .19), inset 0 1px rgba(255,255,255,.1);
+            transform: rotate(-5deg);
+        }
+        .signal-core svg { width: 49px; height: 49px; transform: rotate(5deg); }
+
+        .signal-node {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 2px solid #0b1728;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 13px rgba(228, 189, 105, .8);
+        }
+        .node-a { top: 24px; right: 26px; }
+        .node-b { bottom: 27px; left: 20px; background: var(--cyan); box-shadow: 0 0 13px rgba(94,219,255,.8); }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: var(--cyan);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(27px, 7vw, 35px);
+            font-weight: 760;
+            letter-spacing: -.045em;
+            line-height: 1.16;
+        }
+
+        .lead {
+            max-width: 330px;
+            margin: 14px auto 0;
+            color: #a9bdd3;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .status-panel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 25px 0 22px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: rgba(4, 12, 23, .34);
+            text-align: left;
+        }
+
+        .status-icon {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            border: 1px solid rgba(228, 189, 105, .2);
+            border-radius: 12px;
+            color: var(--gold);
+            background: rgba(228, 189, 105, .07);
+        }
+        .status-icon svg { width: 19px; height: 19px; }
+        .status-copy { min-width: 0; }
+        .status-copy strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .status-copy span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 48px;
+            padding: 13px 18px;
+            border: 1px solid transparent;
+            border-radius: 14px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 750;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+        }
+        .button:active { transform: scale(.985); }
+        .button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+        .button svg { width: 17px; height: 17px; flex: 0 0 17px; }
+
+        .button-primary {
+            color: #fff;
+            background: linear-gradient(100deg, #1676ed, #218fe8);
+            box-shadow: 0 8px 24px rgba(22, 135, 255, .2), inset 0 1px rgba(255,255,255,.18);
+        }
+        .button-primary:hover {
+            background: linear-gradient(100deg, #2386ff, #31a1f4);
+            box-shadow: 0 10px 28px rgba(22, 135, 255, .3);
+        }
+        .button-secondary {
+            color: #c5d8eb;
+            border-color: var(--line);
+            background: rgba(255,255,255,.025);
+        }
+        .button-secondary:hover {
+            border-color: rgba(94, 197, 255, .32);
+            background: rgba(94, 197, 255, .06);
+        }
+
+        .footnote {
+            margin: 20px 4px 0;
+            color: #637c98;
+            font-size: 10px;
+            line-height: 1.7;
+            text-align: center;
+        }
+        .footnote span { color: #9eb5cc; }
+
+        @keyframes orbit-spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 380px) {
+            .topline { align-items: flex-start; }
+            .connection-pill { padding: 7px 8px; font-size: 9px; }
+            .brand-copy strong { font-size: 10px; }
+            .brand-copy span { font-size: 9px; }
+            .signal-art { width: 136px; height: 136px; margin-bottom: 21px; }
+            .signal-core { width: 84px; height: 84px; border-radius: 25px; }
+            .main-card { border-radius: 23px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="offline-shell">
+        <div class="topline">
+            <div class="brand" aria-label="Keuangan Keluarga">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="6" width="18" height="14" rx="3"></rect>
+                        <path d="M7 6V4.8A1.8 1.8 0 0 1 8.8 3h8.4A1.8 1.8 0 0 1 19 4.8V6"></path>
+                        <path d="M3 11h18"></path>
+                        <circle cx="16.5" cy="15.5" r="1"></circle>
+                    </svg>
+                </div>
+                <div class="brand-copy">
+                    <strong>Keuangan Keluarga</strong>
+                    <span>FAMILY FINANCE SYSTEM</span>
+                </div>
+            </div>
+
+            <div class="connection-pill" id="connectionPill">
+                <span class="connection-dot"></span>
+                <span id="connectionLabel">Offline</span>
+            </div>
+        </div>
+
+        <section class="main-card" aria-labelledby="pageTitle">
+            <div class="signal-art" aria-hidden="true">
+                <div class="orbit orbit-two"></div>
+                <div class="orbit"></div>
+                <div class="orbit orbit-three"></div>
+                <div class="signal-core">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 18.5a22 22 0 0 1 30 0"></path>
+                        <path d="M14 24a14.5 14.5 0 0 1 20 0"></path>
+                        <path d="M19.5 29.5a6.5 6.5 0 0 1 9 0"></path>
+                        <path d="M24 35h.01"></path>
+                        <path d="M8 8l32 32" stroke="#e4bd69" stroke-width="2.4"></path>
+                    </svg>
+                </div>
+                <span class="signal-node node-a"></span>
+                <span class="signal-node node-b"></span>
+            </div>
+
+            <div class="eyebrow">CONNECTION INTERRUPTED</div>
+            <h1 id="pageTitle">Koneksi sedang terputus</h1>
+            <p class="lead">
+                Sepertinya perangkat Anda belum terhubung ke internet. Tenang, cukup periksa koneksi lalu coba buka halaman ini kembali.
+            </p>
+
+            <div class="status-panel" role="status" aria-live="polite">
+                <div class="status-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v5"></path>
+                        <path d="M12 16h.01"></path>
+                    </svg>
+                </div>
+                <div class="status-copy">
+                    <strong id="statusTitle">Anda sedang dalam mode offline</strong>
+                    <span id="statusText">Data keuangan terbaru membutuhkan koneksi internet.</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="button button-primary" id="retryButton" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 7v5h-5"></path>
+                        <path d="M4.8 9a7.5 7.5 0 0 1 12.6-2L20 12"></path>
+                        <path d="M4 17v-5h5"></path>
+                        <path d="M19.2 15a7.5 7.5 0 0 1-12.6 2L4 12"></path>
+                    </svg>
+                    Coba Hubungkan Kembali
+                </button>
+                <button class="button button-secondary" id="checkButton" type="button">
+                    Periksa Status Koneksi
+                </button>
+            </div>
+        </section>
+
+        <p class="footnote">
+            <span>KEUANGAN KELUARGA</span> &nbsp;·&nbsp; Tetap tenang, kelola dengan bijak.<br>
+            Halaman ini tidak menampilkan atau menyimpan data keuangan saat offline.
+        </p>
+    </main>
+
+    <script>
+        (function () {
+            var pill = document.getElementById('connectionPill');
+            var label = document.getElementById('connectionLabel');
+            var statusTitle = document.getElementById('statusTitle');
+            var statusText = document.getElementById('statusText');
+            var retryButton = document.getElementById('retryButton');
+            var checkButton = document.getElementById('checkButton');
+
+            function updateConnectionStatus() {
+                if (navigator.onLine) {
+                    pill.classList.add('is-online');
+                    label.textContent = 'Online';
+                    statusTitle.textContent = 'Koneksi terdeteksi';
+                    statusText.textContent = 'Coba muat ulang halaman untuk melanjutkan.';
+                } else {
+                    pill.classList.remove('is-online');
+                    label.textContent = 'Offline';
+                    statusTitle.textContent = 'Anda sedang dalam mode offline';
+                    statusText.textContent = 'Data keuangan terbaru membutuhkan koneksi internet.';
+                }
+            }
+
+            retryButton.addEventListener('click', function () {
+                retryButton.disabled = true;
+                retryButton.style.opacity = '.75';
+                retryButton.textContent = 'Memeriksa koneksi…';
+                window.location.reload();
+
+                window.setTimeout(function () {
+                    retryButton.disabled = false;
+                    retryButton.style.opacity = '';
+                    retryButton.textContent = 'Coba Hubungkan Kembali';
+                    updateConnectionStatus();
+                }, 1200);
+            });
+
+            checkButton.addEventListener('click', function () {
+                updateConnectionStatus();
+                if (navigator.onLine) {
+                    statusText.textContent = 'Koneksi terdeteksi. Silakan coba muat ulang halaman.';
+                } else {
+                    statusText.textContent = 'Belum ada koneksi. Periksa Wi-Fi atau data seluler, lalu coba lagi.';
+                }
+            });
+
+            window.addEventListener('online', updateConnectionStatus);
+            window.addEventListener('offline', updateConnectionStatus);
+            updateConnectionStatus();
+        })();
+    </script>
+</body>
+</html>

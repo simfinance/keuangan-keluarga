@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class DashboardController extends Controller
+{
+    public function index()
+    {
+        $familyId = (int) auth()->user()->family_id;
+        $today = Carbon::today();
+        $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
+        $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
+
+        $wallets = DB::table('wallets')
+            ->where('family_id', $familyId)
+            ->where('status', true)
+            ->get();
+
+        $walletIds = $wallets->pluck('id');
+
+        $saldoAwal = $wallets->sum('saldo_awal');
+
+        $pemasukan = 0;
+        $pengeluaran = 0;
+        $totalSaldo = $saldoAwal;
+
+        if ($walletIds->isNotEmpty())
+        {
+            $pemasukan = DB::table('transactions')
+                ->where('family_id', $familyId)
+                ->whereIn('wallet_id', $walletIds)
+                ->whereIn('type', ['income', 'pemasukan'])
+                ->whereBetween('date', [$startOfMonth, $endOfMonth])
+                ->sum('amount');
+
+            $pengeluaran = DB::table('transactions')
+                ->where('family_id', $familyId)
+                ->whereIn('wallet_id', $walletIds)
+                ->whereIn('type', ['expense', 'pengeluaran', 'outcome'])
+                ->whereBetween('date', [$startOfMonth, $endOfMonth])
+                ->sum('amount');
+
+            $totalPemasukan = DB::table('transactions')
+                ->where('family_id', $familyId)
+                ->whereIn('wallet_id', $walletIds)
+                ->whereIn('type', ['income', 'pemasukan'])
+                ->where('date', '<=', $today->toDateString())
+                ->sum('amount');
+
+            $totalPengeluaran = DB::table('transactions')
+                ->where('family_id', $familyId)
+                ->whereIn('wallet_id', $walletIds)
+                ->whereIn('type', ['expense', 'pengeluaran', 'outcome'])
+                ->where('date', '<=', $today->toDateString())
+                ->sum('amount');
+
+            $totalSaldo = $saldoAwal + $totalPemasukan - $totalPengeluaran;
+        }
+
+        $transaksiTerbaru = DB::table('transactions')
+            ->leftJoin('wallets', 'transactions.wallet_id', '=', 'wallets.id')
+            ->where('transactions.family_id', $familyId)
+            ->when($walletIds->isNotEmpty(), function ($query) use ($walletIds) {
+                $query->whereIn('transactions.wallet_id', $walletIds);
+            })
+            ->select(
+                'transactions.id',
+                'transactions.type',
+                'transactions.amount',
+                'transactions.date',
+                'transactions.notes',
+                'wallets.nama as wallet_nama'
+            )
+            ->orderBy('transactions.date', 'desc')
+            ->orderBy('transactions.id', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('dashboard.index', [
+            'tanggalHariIni' => $today,
+            'totalSaldo' => $totalSaldo,
+            'pemasukan' => $pemasukan,
+            'pengeluaran' => $pengeluaran,
+            'transaksiTerbaru' => $transaksiTerbaru
+        ]);
+    }
+}

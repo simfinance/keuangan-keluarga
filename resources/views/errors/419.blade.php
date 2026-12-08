@@ -1,0 +1,6 @@
+@extends('errors.layout')
+@section('title', 'Sesi Anda telah berakhir')
+@section('code', '419 · SESI BERAKHIR')
+@section('heading', 'Sesi Anda telah berakhir')
+@section('message', 'Sesi halaman sudah kedaluwarsa. Kembali, muat ulang halaman, lalu coba lagi.')
+@section('symbol', '◷')

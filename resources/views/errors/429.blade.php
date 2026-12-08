@@ -1,0 +1,6 @@
+@extends('errors.layout')
+@section('title', 'Terlalu banyak permintaan')
+@section('code', '429 · COBA LAGI')
+@section('heading', 'Terlalu banyak permintaan')
+@section('message', 'Anda melakukan terlalu banyak permintaan dalam waktu singkat. Tunggu sebentar sebelum mencoba lagi.')
+@section('symbol', '↻')

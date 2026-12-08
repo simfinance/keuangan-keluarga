@@ -1,0 +1,6 @@
+@extends('errors.layout')
+@section('title', 'Akses tidak diizinkan')
+@section('code', '403 · AKSES DIBATASI')
+@section('heading', 'Akses tidak diizinkan')
+@section('message', 'Anda tidak memiliki izin untuk membuka halaman ini.')
+@section('symbol', '⌁')

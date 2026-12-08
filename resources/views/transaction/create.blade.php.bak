@@ -1,0 +1,3884 @@
+@extends('layouts.dashboard')
+
+
+
+@section('title', 'Tambah Transaksi')
+
+
+
+@section('styles')
+
+<link rel="stylesheet" href="{{ asset('css/transaction.css') }}">
+
+@endsection
+
+
+
+@section('content')
+
+
+
+<div class="transaction-page">
+
+
+
+    {{-- HEADER --}}
+
+    <div class="transaction-header">
+
+
+
+        <div>
+
+            <span class="transaction-eyebrow">
+
+                TRANSACTION
+
+            </span>
+
+
+
+            <h1>
+
+                Tambah Transaksi
+
+            </h1>
+
+
+
+            <p>
+
+                Catat pergerakan uang dan kepemilikan dana keluarga.
+
+            </p>
+
+        </div>
+
+
+
+    </div>
+
+
+
+
+
+    {{-- FLASH SUCCESS --}}
+
+    @if(session('success'))
+
+
+
+        <div class="transaction-alert transaction-alert-success">
+
+            <span class="transaction-alert-icon">
+
+                ✓
+
+            </span>
+
+
+
+            <span>
+
+                {{ session('success') }}
+
+            </span>
+
+        </div>
+
+
+
+    @endif
+
+
+
+
+
+    {{-- VALIDATION ERRORS --}}
+
+    @if($errors->any())
+
+
+
+        <div class="transaction-alert transaction-alert-error">
+
+
+
+            <div class="transaction-alert-icon">
+
+                !
+
+            </div>
+
+
+
+            <div>
+
+
+
+                @foreach($errors->all() as $error)
+
+
+
+                    <div>
+
+                        {{ $error }}
+
+                    </div>
+
+
+
+                @endforeach
+
+
+
+            </div>
+
+
+
+        </div>
+
+
+
+    @endif
+
+
+
+
+
+    <form
+
+        method="POST"
+
+        action="{{ route('transaction.store') }}"
+
+        id="transactionForm"
+
+    >
+
+
+
+        @csrf
+
+
+
+        {{-- TRANSACTION TYPE --}}
+
+        <section class="transaction-card">
+
+
+
+            <div class="transaction-card-heading">
+
+
+
+                <div>
+
+                    <span class="transaction-section-number">
+
+                        01
+
+                    </span>
+
+
+
+                    <div>
+
+                        <h2>
+
+                            Jenis Transaksi
+
+                        </h2>
+
+
+
+                        <p>
+
+                            Pilih apa yang terjadi pada dana.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+            </div>
+
+
+
+
+
+            <div class="transaction-type-grid">
+
+
+
+                <button
+
+                    type="button"
+
+                    class="transaction-type-option is-active"
+
+                    data-transaction-type="income"
+
+                >
+
+
+
+                    <span class="transaction-type-icon">
+
+                        ↑
+
+                    </span>
+
+
+
+                    <span class="transaction-type-text">
+
+                        <strong>Pemasukan</strong>
+
+                        <small>Uang masuk ke wallet</small>
+
+                    </span>
+
+
+
+                </button>
+
+
+
+
+
+                <button
+
+                    type="button"
+
+                    class="transaction-type-option"
+
+                    data-transaction-type="expense"
+
+                >
+
+
+
+                    <span class="transaction-type-icon">
+
+                        ↓
+
+                    </span>
+
+
+
+                    <span class="transaction-type-text">
+
+                        <strong>Pengeluaran</strong>
+
+                        <small>Uang keluar dari wallet</small>
+
+                    </span>
+
+
+
+                </button>
+
+
+
+
+
+                <button
+
+                    type="button"
+
+                    class="transaction-type-option"
+
+                    data-transaction-type="wallet_transfer"
+
+                >
+
+
+
+                    <span class="transaction-type-icon">
+
+                        ⇢
+
+                    </span>
+
+
+
+                    <span class="transaction-type-text">
+
+                        <strong>Perpindahan Dana</strong>
+
+                        <small>Pindah dana antar wallet</small>
+
+                    </span>
+
+
+
+                </button>
+
+
+
+
+
+                <button
+
+                    type="button"
+
+                    class="transaction-type-option"
+
+                    data-transaction-type="ownership_transfer"
+
+                >
+
+
+
+                    <span class="transaction-type-icon">
+
+                        ⇄
+
+                    </span>
+
+
+
+                    <span class="transaction-type-text">
+
+                        <strong>Kepemilikan</strong>
+
+                        <small>Ubah pemilik dana</small>
+
+                    </span>
+
+
+
+                </button>
+
+
+
+            </div>
+
+
+
+
+
+            <input
+
+                type="hidden"
+
+                name="type"
+
+                id="transactionType"
+
+                value="income"
+
+            >
+
+
+
+        </section>
+
+
+
+
+
+        {{-- BASIC TRANSACTION --}}
+
+        <section class="transaction-card">
+
+
+
+            <div class="transaction-card-heading">
+
+
+
+                <div>
+
+                    <span class="transaction-section-number">
+
+                        02
+
+                    </span>
+
+
+
+                    <div>
+
+                        <h2>
+
+                            Detail Transaksi
+
+                        </h2>
+
+
+
+                        <p>
+
+                            Tentukan wallet, nominal, dan tanggal.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+            </div>
+
+
+
+
+
+            <div class="transaction-form-grid">
+
+
+
+                {{-- WALLET --}}
+
+                <div class="transaction-field transaction-field-full">
+
+
+
+                    <label for="transactionWallet">
+
+                        Wallet Sumber
+
+                    </label>
+
+
+
+                    <select
+
+                        name="wallet_id"
+
+                        id="transactionWallet"
+
+                        required
+
+                    >
+
+
+
+                        <option value="">
+
+                            Pilih wallet
+
+                        </option>
+
+
+
+                        @foreach($wallets as $wallet)
+
+
+
+                            <option
+
+                                value="{{ $wallet->id }}"
+
+                                {{ old('wallet_id') == $wallet->id ? 'selected' : '' }}
+
+                            >
+
+                                {{ $wallet->nama }}
+
+                            </option>
+
+
+
+                        @endforeach
+
+
+
+                    </select>
+
+
+
+                </div>
+
+
+
+
+
+                {{-- CATEGORY --}}
+
+                <div class="transaction-field transaction-field-full">
+
+
+
+                    <label for="transactionCategory">
+
+                        Kategori
+
+                    </label>
+
+
+
+                    <select
+
+                        name="category_id"
+
+                        id="transactionCategory"
+
+                        required
+
+                    >
+
+
+
+                        <option value="">
+
+                            Pilih kategori
+
+                        </option>
+
+
+
+                        @foreach($categories as $category)
+
+
+
+                            <option
+
+                                value="{{ $category->id }}"
+
+                                data-category-type="{{ $category->type }}"
+
+                                {{ old('category_id') == $category->id ? 'selected' : '' }}
+
+                            >
+
+                                {{ $category->nama }}
+
+                            </option>
+
+
+
+                        @endforeach
+
+
+
+                    </select>
+
+
+
+                </div>
+
+
+
+
+
+                {{-- AMOUNT --}}
+
+                <div class="transaction-field">
+
+
+
+                    <label for="transactionAmount">
+
+                        Nominal
+
+                    </label>
+
+
+
+                    <div class="transaction-money-input">
+
+
+
+                        <span>
+
+                            Rp
+
+                        </span>
+
+
+
+                        <input
+
+                            type="number"
+
+                            name="amount"
+
+                            id="transactionAmount"
+
+                            min="1"
+
+                            step="1"
+
+                            value="{{ old('amount') }}"
+
+                            placeholder="0"
+
+                            required
+
+                        >
+
+
+
+                    </div>
+
+
+
+                </div>
+
+
+
+
+
+                {{-- DATE --}}
+
+                <div class="transaction-field">
+
+
+
+                    <label for="transactionDate">
+
+                        Tanggal
+
+                    </label>
+
+
+
+                    <input
+
+                        type="date"
+
+                        name="date"
+
+                        id="transactionDate"
+
+                        value="{{ old('date', date('Y-m-d')) }}"
+
+                        required
+
+                    >
+
+
+
+                </div>
+
+
+
+            </div>
+
+
+
+        </section>
+
+
+
+
+
+        {{-- FUND OWNERSHIP / TRANSFER --}}
+
+        <section
+
+            class="transaction-card"
+
+            id="ownershipSection"
+
+        >
+
+
+
+            <div class="transaction-card-heading">
+
+
+
+                <div>
+
+                    <span class="transaction-section-number">
+
+                        03
+
+                    </span>
+
+
+
+                    <div>
+
+                        <h2 id="allocationTitle">
+
+                            Pemilik Dana
+
+                        </h2>
+
+
+
+                        <p id="allocationDescription">
+
+                            Tentukan siapa yang menerima pemasukan ini.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+            </div>
+
+
+
+
+
+            {{-- NORMAL ALLOCATION --}}
+
+            <div id="normalAllocation">
+
+
+
+                <div class="allocation-summary">
+
+
+
+                    <div>
+
+                        <span>
+
+                            Total dialokasikan
+
+                        </span>
+
+
+
+                        <strong id="allocationTotal">
+
+                            Rp 0
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <div id="allocationStatus">
+
+                        Belum sesuai nominal
+
+                    </div>
+
+
+
+                </div>
+
+
+
+
+
+                <div class="allocation-list">
+
+
+
+                    @foreach($familyUsers as $familyUser)
+
+
+
+                        <div
+
+                            class="allocation-row"
+
+                            data-user-id="{{ $familyUser->id }}"
+
+                        >
+
+
+
+                            <div class="allocation-person">
+
+
+
+                                <div class="allocation-avatar">
+
+                                    {{ strtoupper(substr($familyUser->nama, 0, 1)) }}
+
+                                </div>
+
+
+
+                                <div>
+
+
+
+                                    <strong>
+
+                                        {{ $familyUser->nama }}
+
+                                    </strong>
+
+
+
+                                    <small class="allocation-direction-label">
+
+                                        Menerima dana
+
+                                    </small>
+
+
+
+                                </div>
+
+
+
+                            </div>
+
+
+
+
+
+                            <div class="allocation-money">
+
+
+
+                                <span>
+
+                                    Rp
+
+                                </span>
+
+
+
+                                <input
+
+                                    type="number"
+
+                                    class="allocation-input"
+
+                                    data-user-id="{{ $familyUser->id }}"
+
+                                    min="0"
+
+                                    step="1"
+
+                                    value="0"
+
+                                    placeholder="0"
+
+                                >
+
+
+
+                            </div>
+
+
+
+                        </div>
+
+
+
+                    @endforeach
+
+
+
+                </div>
+
+
+
+            </div>
+
+
+
+
+
+            {{-- WALLET TRANSFER --}}
+
+            <div
+
+                id="walletTransferAllocation"
+
+                class="ownership-transfer-box"
+
+            >
+
+
+
+                <div class="transaction-form-grid">
+
+
+
+                    <div class="transaction-field">
+
+
+
+                        <label for="destinationWallet">
+
+                            Wallet Tujuan
+
+                        </label>
+
+
+
+                        <select
+
+                            name="destination_wallet_id"
+
+                            id="destinationWallet"
+
+                        >
+
+
+
+                            <option value="">
+
+                                Pilih wallet tujuan
+
+                            </option>
+
+
+
+                            @foreach($wallets as $wallet)
+
+
+
+                                <option
+
+                                    value="{{ $wallet->id }}"
+
+                                    data-wallet-name="{{ $wallet->nama }}"
+
+                                    {{ old('destination_wallet_id') == $wallet->id ? 'selected' : '' }}
+
+                                >
+
+                                    {{ $wallet->nama }}
+
+                                </option>
+
+
+
+                            @endforeach
+
+
+
+                        </select>
+
+
+
+                    </div>
+
+
+
+                </div>
+
+
+
+
+
+                <div class="transaction-form-grid">
+
+
+
+                    <div class="ownership-person">
+
+
+
+                        <span>
+
+                            Pemilik dana di wallet sumber
+
+                        </span>
+
+
+
+                        <select id="transferFromOwner">
+
+
+
+                            <option value="">
+
+                                Pilih pemilik dana
+
+                            </option>
+
+
+
+                            @foreach($familyUsers as $familyUser)
+
+
+
+                                <option value="{{ $familyUser->id }}">
+
+                                    {{ $familyUser->nama }}
+
+                                </option>
+
+
+
+                            @endforeach
+
+
+
+                        </select>
+
+
+
+                    </div>
+
+
+
+
+
+                    <div class="ownership-person">
+
+
+
+                        <span>
+
+                            Pemilik dana di wallet tujuan
+
+                        </span>
+
+
+
+                        <select id="transferToOwner">
+
+
+
+                            <option value="">
+
+                                Pilih pemilik dana
+
+                            </option>
+
+
+
+                            @foreach($familyUsers as $familyUser)
+
+
+
+                                <option value="{{ $familyUser->id }}">
+
+                                    {{ $familyUser->nama }}
+
+                                </option>
+
+
+
+                            @endforeach
+
+
+
+                        </select>
+
+
+
+                    </div>
+
+
+
+                </div>
+
+
+
+
+
+                <div class="ownership-transfer-info">
+
+                    Dana berpindah dari wallet sumber ke wallet tujuan.
+
+                    Pemilik dana juga dapat berubah atau tetap sama.
+
+                </div>
+
+
+
+            </div>
+
+
+
+
+
+            {{-- OWNERSHIP TRANSFER --}}
+
+            <div
+
+                id="ownershipTransferAllocation"
+
+                class="ownership-transfer-box"
+
+            >
+
+
+
+                <div class="ownership-transfer-arrow">
+
+
+
+                    <div class="ownership-person">
+
+
+
+                        <span>
+
+                            Dana berasal dari
+
+                        </span>
+
+
+
+                        <select id="ownershipFrom">
+
+
+
+                            <option value="">
+
+                                Pilih pemilik asal
+
+                            </option>
+
+
+
+                            @foreach($familyUsers as $familyUser)
+
+
+
+                                <option value="{{ $familyUser->id }}">
+
+                                    {{ $familyUser->nama }}
+
+                                </option>
+
+
+
+                            @endforeach
+
+
+
+                        </select>
+
+
+
+                    </div>
+
+
+
+
+
+                    <span class="transfer-arrow">
+
+                        →
+
+                    </span>
+
+
+
+
+
+                    <div class="ownership-person">
+
+
+
+                        <span>
+
+                            Dana menjadi milik
+
+                        </span>
+
+
+
+                        <select id="ownershipTo">
+
+
+
+                            <option value="">
+
+                                Pilih pemilik tujuan
+
+                            </option>
+
+
+
+                            @foreach($familyUsers as $familyUser)
+
+
+
+                                <option value="{{ $familyUser->id }}">
+
+                                    {{ $familyUser->nama }}
+
+                                </option>
+
+
+
+                            @endforeach
+
+
+
+                        </select>
+
+
+
+                    </div>
+
+
+
+                </div>
+
+
+
+
+
+                <div class="ownership-transfer-info">
+
+                    Wallet tetap sama. Yang berubah adalah kepemilikan dana.
+
+                </div>
+
+
+
+            </div>
+
+
+
+        </section>
+
+
+
+
+
+        {{-- DEBT --}}
+
+        <section class="transaction-card">
+
+
+
+            <div class="transaction-card-heading">
+
+
+
+                <div>
+
+                    <span class="transaction-section-number">
+
+                        04
+
+                    </span>
+
+
+
+                    <div>
+
+                        <h2>
+
+                            Hutang / Piutang
+
+                        </h2>
+
+
+
+                        <p>
+
+                            Tambahkan jika transaksi ini juga menciptakan kewajiban.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+
+
+                <label class="transaction-switch">
+
+
+
+                    <input
+
+                        type="checkbox"
+
+                        id="debtToggle"
+
+                    >
+
+
+
+                    <span></span>
+
+
+
+                </label>
+
+
+
+            </div>
+
+
+
+
+
+            <div
+
+                id="debtSection"
+
+                class="debt-section"
+
+            >
+
+
+
+                {{-- INTERNAL / EXTERNAL --}}
+
+                <div class="debt-mode-grid">
+
+
+
+                    <button
+
+                        type="button"
+
+                        class="debt-mode-option is-active"
+
+                        data-debt-mode="internal"
+
+                    >
+
+                        Antar anggota keluarga
+
+                    </button>
+
+
+
+                    <button
+
+                        type="button"
+
+                        class="debt-mode-option"
+
+                        data-debt-mode="external"
+
+                    >
+
+                        Dengan pihak luar
+
+                    </button>
+
+
+
+                </div>
+
+
+
+
+
+                {{-- INTERNAL DEBT --}}
+
+                <div id="internalDebtFields">
+
+
+
+                    <div class="transaction-form-grid">
+
+
+
+                        <div class="transaction-field">
+
+
+
+                            <label for="debtDebitur">
+
+                                Yang berutang
+
+                            </label>
+
+
+
+                            <select id="debtDebitur">
+
+
+
+                                <option value="">
+
+                                    Pilih anggota keluarga
+
+                                </option>
+
+
+
+                                @foreach($familyUsers as $familyUser)
+
+
+
+                                    <option value="{{ $familyUser->id }}">
+
+                                        {{ $familyUser->nama }}
+
+                                    </option>
+
+
+
+                                @endforeach
+
+
+
+                            </select>
+
+
+
+                        </div>
+
+
+
+
+
+                        <div class="transaction-field">
+
+
+
+                            <label for="debtKreditur">
+
+                                Yang memberi pinjaman
+
+                            </label>
+
+
+
+                            <select id="debtKreditur">
+
+
+
+                                <option value="">
+
+                                    Pilih anggota keluarga
+
+                                </option>
+
+
+
+                                @foreach($familyUsers as $familyUser)
+
+
+
+                                    <option value="{{ $familyUser->id }}">
+
+                                        {{ $familyUser->nama }}
+
+                                    </option>
+
+
+
+                                @endforeach
+
+
+
+                            </select>
+
+
+
+                        </div>
+
+
+
+                    </div>
+
+
+
+                </div>
+
+
+
+
+
+                {{-- EXTERNAL DEBT --}}
+
+                <div
+
+                    id="externalDebtFields"
+
+                    class="external-debt-fields"
+
+                >
+
+
+
+                    <div class="transaction-field">
+
+
+
+                        <label for="externalRelation">
+
+                            Hubungan transaksi
+
+                        </label>
+
+
+
+                        <select id="externalRelation">
+
+
+
+                            <option value="family_borrows">
+
+                                Anggota keluarga berutang kepada pihak luar
+
+                            </option>
+
+
+
+                            <option value="family_lends">
+
+                                Anggota keluarga memberi pinjaman kepada pihak luar
+
+                            </option>
+
+
+
+                        </select>
+
+
+
+                    </div>
+
+
+
+
+
+                    <div class="transaction-form-grid">
+
+
+
+                        <div class="transaction-field">
+
+
+
+                            <label for="externalFamilyUser">
+
+                                Anggota keluarga
+
+                            </label>
+
+
+
+                            <select id="externalFamilyUser">
+
+
+
+                                <option value="">
+
+                                    Pilih anggota keluarga
+
+                                </option>
+
+
+
+                                @foreach($familyUsers as $familyUser)
+
+
+
+                                    <option value="{{ $familyUser->id }}">
+
+                                        {{ $familyUser->nama }}
+
+                                    </option>
+
+
+
+                                @endforeach
+
+
+
+                            </select>
+
+
+
+                        </div>
+
+
+
+
+
+                        <div class="transaction-field">
+
+
+
+                            <label for="externalPartyName">
+
+                                Nama pihak luar
+
+                            </label>
+
+
+
+                            <input
+
+                                type="text"
+
+                                id="externalPartyName"
+
+                                maxlength="255"
+
+                                placeholder="Contoh: Pak Budi"
+
+                            >
+
+
+
+                        </div>
+
+
+
+                    </div>
+
+
+
+                </div>
+
+
+
+
+
+                {{-- DEBT COMMON --}}
+
+                <div class="transaction-form-grid">
+
+
+
+                    <div class="transaction-field">
+
+
+
+                        <label for="debtDueDate">
+
+                            Jatuh tempo
+
+                        </label>
+
+
+
+                        <input
+
+                            type="date"
+
+                            id="debtDueDate"
+
+                        >
+
+
+
+                    </div>
+
+
+
+
+
+                    <div class="transaction-field">
+
+
+
+                        <label for="debtDescription">
+
+                            Keterangan
+
+                        </label>
+
+
+
+                        <input
+
+                            type="text"
+
+                            id="debtDescription"
+
+                            maxlength="255"
+
+                            placeholder="Contoh: Pinjaman keluarga"
+
+                        >
+
+
+
+                    </div>
+
+
+
+                </div>
+
+
+
+            </div>
+
+
+
+        </section>
+
+
+
+
+
+        {{-- NOTES --}}
+
+        <section class="transaction-card">
+
+
+
+            <div class="transaction-card-heading">
+
+
+
+                <div>
+
+                    <span class="transaction-section-number">
+
+                        05
+
+                    </span>
+
+
+
+                    <div>
+
+                        <h2>
+
+                            Catatan
+
+                        </h2>
+
+
+
+                        <p>
+
+                            Tambahkan keterangan jika diperlukan.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+            </div>
+
+
+
+
+
+            <div class="transaction-field">
+
+
+
+                <textarea
+
+                    name="notes"
+
+                    id="transactionNotes"
+
+                    rows="4"
+
+                    maxlength="1000"
+
+                    placeholder="Contoh: Belanja kebutuhan rumah bulan ini..."
+
+                >{{ old('notes') }}</textarea>
+
+
+
+            </div>
+
+
+
+        </section>
+
+
+
+
+
+        {{-- ACTION --}}
+
+        <div class="transaction-actions">
+
+
+
+            <a
+
+                href="{{ route('dashboard') }}"
+
+                class="transaction-cancel"
+
+            >
+
+                Batal
+
+            </a>
+
+
+
+            <button
+
+                type="submit"
+
+                class="transaction-submit"
+
+                id="transactionSubmit"
+
+            >
+
+                <span>
+
+                    Simpan Transaksi
+
+                </span>
+
+
+
+                <span>
+
+                    →
+
+                </span>
+
+            </button>
+
+
+
+        </div>
+
+
+
+    </form>
+
+
+
+</div>
+
+
+
+@endsection
+
+
+
+
+
+@section('scripts')
+
+
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+
+
+    const form = document.getElementById('transactionForm');
+
+
+
+    const typeInput = document.getElementById('transactionType');
+
+
+
+    const categorySelect = document.getElementById('transactionCategory');
+
+
+
+    const walletSelect = document.getElementById('transactionWallet');
+
+
+
+    const destinationWallet = document.getElementById('destinationWallet');
+
+
+
+    const amountInput = document.getElementById('transactionAmount');
+
+
+
+    const typeOptions = document.querySelectorAll(
+
+        '[data-transaction-type]'
+
+    );
+
+
+
+    const normalAllocation = document.getElementById(
+
+        'normalAllocation'
+
+    );
+
+
+
+    const walletTransferAllocation = document.getElementById(
+
+        'walletTransferAllocation'
+
+    );
+
+
+
+    const ownershipTransferAllocation = document.getElementById(
+
+        'ownershipTransferAllocation'
+
+    );
+
+
+
+    const allocationTitle = document.getElementById(
+
+        'allocationTitle'
+
+    );
+
+
+
+    const allocationDescription = document.getElementById(
+
+        'allocationDescription'
+
+    );
+
+
+
+    const allocationTotal = document.getElementById(
+
+        'allocationTotal'
+
+    );
+
+
+
+    const allocationStatus = document.getElementById(
+
+        'allocationStatus'
+
+    );
+
+
+
+    const allocationInputs = document.querySelectorAll(
+
+        '.allocation-input'
+
+    );
+
+
+
+    const directionLabels = document.querySelectorAll(
+
+        '.allocation-direction-label'
+
+    );
+
+
+
+    const transferFromOwner = document.getElementById(
+
+        'transferFromOwner'
+
+    );
+
+
+
+    const transferToOwner = document.getElementById(
+
+        'transferToOwner'
+
+    );
+
+
+
+    const ownershipFrom = document.getElementById(
+
+        'ownershipFrom'
+
+    );
+
+
+
+    const ownershipTo = document.getElementById(
+
+        'ownershipTo'
+
+    );
+
+
+
+    const debtToggle = document.getElementById(
+
+        'debtToggle'
+
+    );
+
+
+
+    const debtSection = document.getElementById(
+
+        'debtSection'
+
+    );
+
+
+
+    const debtModeOptions = document.querySelectorAll(
+
+        '[data-debt-mode]'
+
+    );
+
+
+
+    const internalDebtFields = document.getElementById(
+
+        'internalDebtFields'
+
+    );
+
+
+
+    const externalDebtFields = document.getElementById(
+
+        'externalDebtFields'
+
+    );
+
+
+
+    const debtDebitur = document.getElementById(
+
+        'debtDebitur'
+
+    );
+
+
+
+    const debtKreditur = document.getElementById(
+
+        'debtKreditur'
+
+    );
+
+
+
+    const externalRelation = document.getElementById(
+
+        'externalRelation'
+
+    );
+
+
+
+    const externalFamilyUser = document.getElementById(
+
+        'externalFamilyUser'
+
+    );
+
+
+
+    const externalPartyName = document.getElementById(
+
+        'externalPartyName'
+
+    );
+
+
+
+    const debtDueDate = document.getElementById(
+
+        'debtDueDate'
+
+    );
+
+
+
+    const debtDescription = document.getElementById(
+
+        'debtDescription'
+
+    );
+
+
+
+    let currentDebtMode = 'internal';
+
+
+
+
+
+    function formatRupiah(number)
+
+    {
+
+        return 'Rp ' + Number(number || 0).toLocaleString('id-ID');
+
+    }
+
+
+
+
+
+    function getTransactionType()
+
+    {
+
+        return typeInput.value;
+
+    }
+
+
+
+
+
+    function filterCategories(type)
+
+    {
+
+        const options = categorySelect.querySelectorAll('option');
+
+
+
+        let hasAvailableCategory = false;
+
+
+
+        options.forEach(function (option) {
+
+
+
+            if (!option.value)
+
+            {
+
+                option.hidden = false;
+
+                return;
+
+            }
+
+
+
+            const categoryType = option.dataset.categoryType;
+
+
+
+            const available = categoryType === type;
+
+
+
+            option.hidden = !available;
+
+            option.disabled = !available;
+
+
+
+            if (available)
+
+            {
+
+                hasAvailableCategory = true;
+
+            }
+
+
+
+        });
+
+
+
+
+
+        const currentOption = categorySelect.options[
+
+            categorySelect.selectedIndex
+
+        ];
+
+
+
+        if (
+
+            currentOption &&
+
+            currentOption.value &&
+
+            currentOption.disabled
+
+        )
+
+        {
+
+            categorySelect.value = '';
+
+        }
+
+
+
+        categorySelect.dataset.hasCategory = hasAvailableCategory
+
+            ? '1'
+
+            : '0';
+
+    }
+
+
+
+
+
+    function updateTransactionType(type)
+
+    {
+
+        typeInput.value = type;
+
+
+
+        typeOptions.forEach(function (button) {
+
+
+
+            button.classList.toggle(
+
+                'is-active',
+
+                button.dataset.transactionType === type
+
+            );
+
+
+
+        });
+
+
+
+
+
+        filterCategories(type);
+
+
+
+
+
+        if (type === 'income')
+
+        {
+
+            normalAllocation.style.display = 'block';
+
+            walletTransferAllocation.style.display = 'none';
+
+            ownershipTransferAllocation.style.display = 'none';
+
+
+
+            destinationWallet.value = '';
+
+
+
+            allocationTitle.textContent = 'Pemilik Dana';
+
+
+
+            allocationDescription.textContent =
+
+                'Tentukan siapa yang menerima pemasukan ini.';
+
+
+
+            directionLabels.forEach(function (label) {
+
+                label.textContent = 'Menerima dana';
+
+            });
+
+        }
+
+
+
+
+
+        if (type === 'expense')
+
+        {
+
+            normalAllocation.style.display = 'block';
+
+            walletTransferAllocation.style.display = 'none';
+
+            ownershipTransferAllocation.style.display = 'none';
+
+
+
+            destinationWallet.value = '';
+
+
+
+            allocationTitle.textContent = 'Sumber Dana';
+
+
+
+            allocationDescription.textContent =
+
+                'Tentukan pemilik dana yang digunakan untuk pengeluaran.';
+
+
+
+            directionLabels.forEach(function (label) {
+
+                label.textContent = 'Mengeluarkan dana';
+
+            });
+
+        }
+
+
+
+
+
+        if (type === 'wallet_transfer')
+
+        {
+
+            normalAllocation.style.display = 'none';
+
+            walletTransferAllocation.style.display = 'block';
+
+            ownershipTransferAllocation.style.display = 'none';
+
+
+
+            allocationTitle.textContent = 'Perpindahan Dana';
+
+
+
+            allocationDescription.textContent =
+
+                'Pindahkan dana antar wallet dan tentukan pemilik dana asal serta tujuan.';
+
+        }
+
+
+
+
+
+        if (type === 'ownership_transfer')
+
+        {
+
+            normalAllocation.style.display = 'none';
+
+            walletTransferAllocation.style.display = 'none';
+
+            ownershipTransferAllocation.style.display = 'block';
+
+
+
+            destinationWallet.value = '';
+
+
+
+            allocationTitle.textContent =
+
+                'Perubahan Kepemilikan';
+
+
+
+            allocationDescription.textContent =
+
+                'Pindahkan kepemilikan dana tanpa mengubah saldo wallet.';
+
+        }
+
+
+
+
+
+        updateAllocationTotal();
+
+    }
+
+
+
+
+
+    function updateAllocationTotal()
+
+    {
+
+        let total = 0;
+
+
+
+        allocationInputs.forEach(function (input) {
+
+            total += Number(input.value || 0);
+
+        });
+
+
+
+        allocationTotal.textContent = formatRupiah(total);
+
+
+
+        const amount = Number(amountInput.value || 0);
+
+
+
+        if (getTransactionType() === 'wallet_transfer')
+
+        {
+
+            allocationStatus.textContent =
+
+                'Tentukan wallet dan pemilik dana sumber/tujuan.';
+
+
+
+            allocationStatus.classList.remove(
+
+                'is-valid',
+
+                'is-invalid'
+
+            );
+
+
+
+            return;
+
+        }
+
+
+
+
+
+        if (getTransactionType() === 'ownership_transfer')
+
+        {
+
+            allocationStatus.textContent =
+
+                'Atur pemilik asal dan tujuan.';
+
+
+
+            allocationStatus.classList.remove(
+
+                'is-valid',
+
+                'is-invalid'
+
+            );
+
+
+
+            return;
+
+        }
+
+
+
+
+
+        if (total === 0)
+
+        {
+
+            allocationStatus.textContent =
+
+                'Belum ada alokasi.';
+
+
+
+            allocationStatus.classList.remove(
+
+                'is-valid',
+
+                'is-invalid'
+
+            );
+
+
+
+            return;
+
+        }
+
+
+
+
+
+        if (total === amount)
+
+        {
+
+            allocationStatus.textContent =
+
+                'Alokasi sesuai nominal.';
+
+
+
+            allocationStatus.classList.add(
+
+                'is-valid'
+
+            );
+
+
+
+            allocationStatus.classList.remove(
+
+                'is-invalid'
+
+            );
+
+        }
+
+        else
+
+        {
+
+            allocationStatus.textContent =
+
+                'Alokasi belum sesuai nominal.';
+
+
+
+            allocationStatus.classList.add(
+
+                'is-invalid'
+
+            );
+
+
+
+            allocationStatus.classList.remove(
+
+                'is-valid'
+
+            );
+
+        }
+
+    }
+
+
+
+
+
+    function updateDestinationWalletOptions()
+
+    {
+
+        const sourceWalletId = walletSelect.value;
+
+
+
+        destinationWallet.querySelectorAll('option').forEach(
+
+            function (option) {
+
+
+
+                if (!option.value)
+
+                {
+
+                    return;
+
+                }
+
+
+
+                option.disabled =
+
+                    option.value === sourceWalletId;
+
+
+
+            }
+
+        );
+
+
+
+
+
+        if (
+
+            destinationWallet.value &&
+
+            destinationWallet.value === sourceWalletId
+
+        )
+
+        {
+
+            destinationWallet.value = '';
+
+        }
+
+    }
+
+
+
+
+
+    function updateDebtVisibility()
+
+    {
+
+        const type = getTransactionType();
+
+
+
+        const debtAllowed =
+
+            type === 'income' ||
+
+            type === 'expense' ||
+
+            type === 'wallet_transfer' ||
+
+            type === 'ownership_transfer';
+
+
+
+        debtToggle.disabled = !debtAllowed;
+
+
+
+        if (!debtAllowed)
+
+        {
+
+            debtToggle.checked = false;
+
+        }
+
+
+
+        debtSection.classList.toggle(
+
+            'is-open',
+
+            debtToggle.checked
+
+        );
+
+    }
+
+
+
+
+
+    function updateDebtMode(mode)
+
+    {
+
+        currentDebtMode = mode;
+
+
+
+        debtModeOptions.forEach(function (button) {
+
+
+
+            button.classList.toggle(
+
+                'is-active',
+
+                button.dataset.debtMode === mode
+
+            );
+
+
+
+        });
+
+
+
+
+
+        if (mode === 'internal')
+
+        {
+
+            internalDebtFields.style.display = 'block';
+
+            externalDebtFields.style.display = 'none';
+
+        }
+
+        else
+
+        {
+
+            internalDebtFields.style.display = 'none';
+
+            externalDebtFields.style.display = 'block';
+
+        }
+
+    }
+
+
+
+
+
+    function removeGeneratedFields()
+
+    {
+
+        form.querySelectorAll(
+
+            '.transaction-generated-field'
+
+        ).forEach(function (element) {
+
+            element.remove();
+
+        });
+
+    }
+
+
+
+
+
+    function addHiddenField(name, value)
+
+    {
+
+        const input = document.createElement('input');
+
+
+
+        input.type = 'hidden';
+
+        input.name = name;
+
+        input.value = value;
+
+        input.className = 'transaction-generated-field';
+
+
+
+        form.appendChild(input);
+
+    }
+
+
+
+
+
+    function buildAllocations()
+
+    {
+
+        const type = getTransactionType();
+
+
+
+        let index = 0;
+
+
+
+        if (type === 'income' || type === 'expense')
+
+        {
+
+            allocationInputs.forEach(function (input) {
+
+
+
+                const amount = Number(input.value || 0);
+
+
+
+                if (amount <= 0)
+
+                {
+
+                    return;
+
+                }
+
+
+
+                const userId = input.dataset.userId;
+
+
+
+                const direction =
+
+                    type === 'income'
+
+                        ? 'credit'
+
+                        : 'debit';
+
+
+
+                addHiddenField(
+
+                    'allocations[' + index + '][user_id]',
+
+                    userId
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[' + index + '][amount]',
+
+                    amount
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[' + index + '][direction]',
+
+                    direction
+
+                );
+
+
+
+                index++;
+
+            });
+
+        }
+
+
+
+
+
+        if (type === 'wallet_transfer')
+
+        {
+
+            const from = transferFromOwner.value;
+
+            const to = transferToOwner.value;
+
+            const amount = Number(amountInput.value || 0);
+
+
+
+            if (from && to && amount > 0)
+
+            {
+
+                addHiddenField(
+
+                    'allocations[0][user_id]',
+
+                    from
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[0][amount]',
+
+                    amount
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[0][direction]',
+
+                    'debit'
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[1][user_id]',
+
+                    to
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[1][amount]',
+
+                    amount
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[1][direction]',
+
+                    'credit'
+
+                );
+
+            }
+
+        }
+
+
+
+
+
+        if (type === 'ownership_transfer')
+
+        {
+
+            const from = ownershipFrom.value;
+
+            const to = ownershipTo.value;
+
+            const amount = Number(amountInput.value || 0);
+
+
+
+            if (from && to && amount > 0)
+
+            {
+
+                addHiddenField(
+
+                    'allocations[0][user_id]',
+
+                    from
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[0][amount]',
+
+                    amount
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[0][direction]',
+
+                    'debit'
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[1][user_id]',
+
+                    to
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[1][amount]',
+
+                    amount
+
+                );
+
+
+
+                addHiddenField(
+
+                    'allocations[1][direction]',
+
+                    'credit'
+
+                );
+
+            }
+
+        }
+
+    }
+
+
+
+
+
+    function buildDebt()
+
+    {
+
+        if (!debtToggle.checked)
+
+        {
+
+            return;
+
+        }
+
+
+
+        const debtDirection = currentDebtMode === 'internal'
+            ? 'hutang'
+            : (externalRelation.value === 'family_lends' ? 'piutang' : 'hutang');
+
+        addHiddenField(
+            'debt[arah]',
+            debtDirection
+        );
+
+
+
+
+
+        if (currentDebtMode === 'internal')
+
+        {
+
+            if (debtDebitur.value)
+
+            {
+
+                addHiddenField(
+
+                    'debt[debitur]',
+
+                    debtDebitur.value
+
+                );
+
+            }
+
+
+
+            if (debtKreditur.value)
+
+            {
+
+                addHiddenField(
+
+                    'debt[kreditur]',
+
+                    debtKreditur.value
+
+                );
+
+            }
+
+        }
+
+        else
+
+        {
+
+            const familyUser =
+
+                externalFamilyUser.value;
+
+
+
+            const relation =
+
+                externalRelation.value;
+
+
+
+            if (relation === 'family_borrows')
+
+            {
+
+                if (familyUser)
+
+                {
+
+                    addHiddenField(
+
+                        'debt[debitur]',
+
+                        familyUser
+
+                    );
+
+                }
+
+            }
+
+
+
+            if (relation === 'family_lends')
+
+            {
+
+                if (familyUser)
+
+                {
+
+                    addHiddenField(
+
+                        'debt[kreditur]',
+
+                        familyUser
+
+                    );
+
+                }
+
+            }
+
+
+
+            if (externalPartyName.value.trim())
+
+            {
+
+                addHiddenField(
+
+                    'debt[pihak_nama]',
+
+                    externalPartyName.value.trim()
+
+                );
+
+            }
+
+        }
+
+
+
+
+
+        if (debtDueDate.value)
+
+        {
+
+            addHiddenField(
+
+                'debt[due_date]',
+
+                debtDueDate.value
+
+            );
+
+        }
+
+
+
+        if (debtDescription.value.trim())
+
+        {
+
+            addHiddenField(
+
+                'debt[deskripsi]',
+
+                debtDescription.value.trim()
+
+            );
+
+        }
+
+    }
+
+
+
+
+
+    typeOptions.forEach(function (button) {
+
+
+
+        button.addEventListener('click', function () {
+
+
+
+            updateTransactionType(
+
+                button.dataset.transactionType
+
+            );
+
+
+
+            updateDebtVisibility();
+
+
+
+        });
+
+
+
+    });
+
+
+
+
+
+    allocationInputs.forEach(function (input) {
+
+
+
+        input.addEventListener('input', function () {
+
+            updateAllocationTotal();
+
+        });
+
+
+
+    });
+
+
+
+
+
+    amountInput.addEventListener('input', function () {
+
+        updateAllocationTotal();
+
+    });
+
+
+
+
+
+    walletSelect.addEventListener('change', function () {
+
+        updateDestinationWalletOptions();
+
+    });
+
+
+
+
+
+    ownershipFrom.addEventListener('change', function () {
+
+
+
+        ownershipTo.querySelectorAll('option').forEach(
+
+            function (option) {
+
+
+
+                if (!option.value)
+
+                {
+
+                    return;
+
+                }
+
+
+
+                option.disabled =
+
+                    option.value === ownershipFrom.value;
+
+
+
+            }
+
+        );
+
+
+
+
+
+        if (
+
+            ownershipTo.value &&
+
+            ownershipTo.value === ownershipFrom.value
+
+        )
+
+        {
+
+            ownershipTo.value = '';
+
+        }
+
+
+
+    });
+
+
+
+
+
+    transferFromOwner.addEventListener('change', function () {
+
+
+
+        /*
+
+         * Pemilik tujuan boleh sama dengan pemilik sumber.
+
+         * Contoh:
+
+         * BCA Umi -> Cash Umi.
+
+         */
+
+    });
+
+
+
+
+
+    debtToggle.addEventListener('change', function () {
+
+        updateDebtVisibility();
+
+    });
+
+
+
+
+
+    debtModeOptions.forEach(function (button) {
+
+
+
+        button.addEventListener('click', function () {
+
+
+
+            updateDebtMode(
+
+                button.dataset.debtMode
+
+            );
+
+
+
+        });
+
+
+
+    });
+
+
+
+
+
+    form.addEventListener('submit', function (event) {
+
+
+
+        removeGeneratedFields();
+
+
+
+        const type = getTransactionType();
+
+
+
+        const amount = Number(
+
+            amountInput.value || 0
+
+        );
+
+
+
+
+
+        if (!categorySelect.value)
+
+        {
+
+            event.preventDefault();
+
+
+
+            alert(
+
+                'Pilih kategori transaksi terlebih dahulu.'
+
+            );
+
+
+
+            categorySelect.focus();
+
+
+
+            return;
+
+        }
+
+
+
+
+
+        if (
+
+            categorySelect.options[
+
+                categorySelect.selectedIndex
+
+            ].disabled
+
+        )
+
+        {
+
+            event.preventDefault();
+
+
+
+            alert(
+
+                'Kategori tidak sesuai dengan jenis transaksi.'
+
+            );
+
+
+
+            categorySelect.focus();
+
+
+
+            return;
+
+        }
+
+
+
+
+
+        if (type === 'income' || type === 'expense')
+
+        {
+
+            let allocationTotalValue = 0;
+
+
+
+            allocationInputs.forEach(function (input) {
+
+                allocationTotalValue += Number(
+
+                    input.value || 0
+
+                );
+
+            });
+
+
+
+            if (allocationTotalValue !== amount)
+
+            {
+
+                event.preventDefault();
+
+
+
+                updateAllocationTotal();
+
+
+
+                alert(
+
+                    'Total alokasi pemilik harus sama dengan nominal transaksi.'
+
+                );
+
+
+
+                return;
+
+            }
+
+        }
+
+
+
+
+
+        if (type === 'wallet_transfer')
+
+        {
+
+            if (!destinationWallet.value)
+
+            {
+
+                event.preventDefault();
+
+
+
+                alert(
+
+                    'Pilih wallet tujuan.'
+
+                );
+
+
+
+                return;
+
+            }
+
+
+
+            if (
+
+                destinationWallet.value ===
+
+                walletSelect.value
+
+            )
+
+            {
+
+                event.preventDefault();
+
+
+
+                alert(
+
+                    'Wallet sumber dan wallet tujuan tidak boleh sama.'
+
+                );
+
+
+
+                return;
+
+            }
+
+
+
+
+
+            if (
+
+                !transferFromOwner.value ||
+
+                !transferToOwner.value
+
+            )
+
+            {
+
+                event.preventDefault();
+
+
+
+                alert(
+
+                    'Pilih pemilik dana sumber dan pemilik dana tujuan.'
+
+                );
+
+
+
+                return;
+
+            }
+
+
+
+            buildAllocations();
+
+        }
+
+
+
+
+
+        if (type === 'ownership_transfer')
+
+        {
+
+            if (
+
+                !ownershipFrom.value ||
+
+                !ownershipTo.value
+
+            )
+
+            {
+
+                event.preventDefault();
+
+
+
+                alert(
+
+                    'Pilih pemilik asal dan pemilik tujuan.'
+
+                );
+
+
+
+                return;
+
+            }
+
+
+
+
+
+            if (
+
+                ownershipFrom.value ===
+
+                ownershipTo.value
+
+            )
+
+            {
+
+                event.preventDefault();
+
+
+
+                alert(
+
+                    'Pemilik asal dan tujuan tidak boleh sama.'
+
+                );
+
+
+
+                return;
+
+            }
+
+
+
+            buildAllocations();
+
+        }
+
+
+
+
+
+        if (type === 'income' || type === 'expense')
+
+        {
+
+            buildAllocations();
+
+        }
+
+
+
+
+
+        if (debtToggle.checked)
+
+        {
+
+            if (currentDebtMode === 'internal')
+
+            {
+
+                if (
+
+                    !debtDebitur.value ||
+
+                    !debtKreditur.value
+
+                )
+
+                {
+
+                    event.preventDefault();
+
+
+
+                    alert(
+
+                        'Pilih debitur dan kreditur.'
+
+                    );
+
+
+
+                    return;
+
+                }
+
+
+
+
+
+                if (
+
+                    debtDebitur.value ===
+
+                    debtKreditur.value
+
+                )
+
+                {
+
+                    event.preventDefault();
+
+
+
+                    alert(
+
+                        'Debitur dan kreditur tidak boleh sama.'
+
+                    );
+
+
+
+                    return;
+
+                }
+
+            }
+
+
+
+
+
+            if (currentDebtMode === 'external')
+
+            {
+
+                if (
+
+                    !externalFamilyUser.value ||
+
+                    !externalPartyName.value.trim()
+
+                )
+
+                {
+
+                    event.preventDefault();
+
+
+
+                    alert(
+
+                        'Pilih anggota keluarga dan isi nama pihak luar.'
+
+                    );
+
+
+
+                    return;
+
+                }
+
+            }
+
+
+
+            buildDebt();
+
+        }
+
+
+
+
+
+        if (event.defaultPrevented)
+
+        {
+
+            return;
+
+        }
+
+
+
+
+
+        const submitButton =
+
+            document.getElementById(
+
+                'transactionSubmit'
+
+            );
+
+
+
+        submitButton.disabled = true;
+
+
+
+        submitButton.classList.add(
+
+            'is-loading'
+
+        );
+
+
+
+        submitButton.querySelector(
+
+            'span:first-child'
+
+        ).textContent = 'Menyimpan...';
+
+
+
+    });
+
+
+
+
+
+    updateTransactionType(
+
+        typeInput.value || 'income'
+
+    );
+
+
+
+    updateDestinationWalletOptions();
+
+
+
+    updateDebtVisibility();
+
+
+
+    updateDebtMode('internal');
+
+
+
+    updateAllocationTotal();
+
+
+
+});
+
+</script>
+
+
+
+@endsection

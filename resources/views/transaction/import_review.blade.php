@@ -1,0 +1,694 @@
+@extends('layouts.dashboard')
+
+@section('title', 'Import Transaksi - Periksa Data')
+
+@section('styles')
+<link rel="stylesheet" href="{{ asset('css/transaction.css') }}">
+<link rel="stylesheet" href="{{ asset('css/transaction-import.css') }}">
+@endsection
+
+@section('content')
+
+<div class="transaction-page">
+
+    <div class="transaction-header">
+        <div>
+            <span class="transaction-eyebrow">IMPORT</span>
+            <h1>Periksa &amp; Lengkapi Data</h1>
+            <p>Atur kategori dan pemilik dana. Centang beberapa baris lalu isi sekaligus dari bilah di atas tabel.</p>
+        </div>
+    </div>
+
+    @if(!empty($flash['imported']))
+        <div class="transaction-alert transaction-alert-success">
+            <span class="transaction-alert-icon">✓</span>
+            <span>{{ $flash['imported'] }} transaksi berhasil diimpor.</span>
+        </div>
+    @endif
+
+    @if(!empty($flash['failed']))
+        <div class="transaction-alert transaction-alert-error">
+            <div class="transaction-alert-icon">!</div>
+            <div>{{ $flash['failed'] }} baris gagal disimpan dan ditampilkan di bawah beserta alasannya. Perbaiki lalu impor lagi.</div>
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="transaction-alert transaction-alert-error">
+            <div class="transaction-alert-icon">!</div>
+            <div>
+                @foreach($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    <ol class="imp-steps">
+        <li>1. Unggah file</li>
+        <li>2. Pilih kolom</li>
+        <li class="is-current">3. Periksa &amp; impor</li>
+    </ol>
+
+    {{-- FILTER / RINGKASAN --}}
+    <div class="imp-chips" id="impChips">
+        <button type="button" class="imp-chip is-active" data-filter="all">Semua <b id="cAll">0</b></button>
+        <button type="button" class="imp-chip" data-filter="todo">Perlu dilengkapi <b id="cTodo">0</b></button>
+        <button type="button" class="imp-chip" data-filter="ok">Siap <b id="cOk">0</b></button>
+        <button type="button" class="imp-chip" data-filter="dup">Kemungkinan duplikat <b id="cDup">0</b></button>
+        <button type="button" class="imp-chip" data-filter="skip">Dilewati <b id="cSkip">0</b></button>
+    </div>
+
+    {{-- TOOLBAR --}}
+    <div class="imp-toolbar">
+        <input type="search" id="impSearch" placeholder="Cari keterangan, nominal, atau tanggal…">
+
+        <button type="button" class="imp-btn" id="selEmptyCat">Pilih yang belum berkategori</button>
+
+        <div class="imp-bulk" id="impBulk">
+            <span class="imp-sel-count"><span id="selCount">0</span> dipilih</span>
+
+            <select id="bulkCat"></select>
+
+            <select id="bulkType">
+                <option value="">Jenis…</option>
+                <option value="income">Pemasukan</option>
+                <option value="expense">Pengeluaran</option>
+            </select>
+
+            <select id="bulkWallet"></select>
+            <select id="bulkOwner"></select>
+
+            <button type="button" class="imp-btn" id="bulkSkip">Lewati</button>
+            <button type="button" class="imp-btn" id="bulkInclude">Sertakan</button>
+            <button type="button" class="imp-btn" id="bulkClear">Batal pilih</button>
+        </div>
+    </div>
+
+    {{-- TABEL --}}
+    <div class="imp-scroll">
+        <table class="imp-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selAll" title="Pilih semua baris yang tampil"></th>
+                    <th>Baris</th>
+                    <th>Tanggal</th>
+                    <th>Keterangan</th>
+                    <th style="text-align: right">Nominal</th>
+                    <th>Jenis</th>
+                    <th>Wallet</th>
+                    <th>Kategori</th>
+                    <th>Pemilik dana</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="impBody"></tbody>
+        </table>
+        <div class="imp-empty" id="impEmpty" style="display: none;">Tidak ada baris yang cocok.</div>
+    </div>
+
+    <p class="imp-hint">
+        Kotak biru pada kategori = disarankan otomatis dari riwayat transaksi atau nama kategori. Periksa sebelum menyimpan.
+        Transaksi diproses urut tanggal, dan saldo wallet/pemilik tetap divalidasi seperti transaksi biasa.
+    </p>
+
+    {{-- BARIS TIDAK TERBACA --}}
+    @if($skippedCount > 0)
+        <details class="transaction-card imp-skipped" style="margin-top: 16px;">
+            <summary>{{ $skippedCount }} baris tidak terbaca dan dilewati</summary>
+
+            <div class="imp-scroll">
+                <table class="imp-preview">
+                    <thead>
+                        <tr><th>Baris</th><th>Tanggal</th><th>Keterangan</th><th>Nominal</th><th>Alasan</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($skipped as $item)
+                            <tr>
+                                <td class="imp-num">{{ $item['r'] }}</td>
+                                <td>{{ $item['date'] }}</td>
+                                <td>{{ $item['notes'] }}</td>
+                                <td>{{ $item['amount'] }}</td>
+                                <td>{{ $item['reason'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            @if($skippedCount > count($skipped))
+                <p class="imp-hint">Menampilkan {{ count($skipped) }} dari {{ $skippedCount }} baris.</p>
+            @endif
+        </details>
+    @endif
+
+    {{-- SIMPAN --}}
+    <form method="POST" action="{{ route('transaction.import.confirm') }}" id="confirmForm">
+
+        @csrf
+        <input type="hidden" name="payload" id="payload">
+
+        <div class="transaction-actions">
+            <a href="{{ route('transaction.import') }}" class="transaction-cancel">Batal</a>
+
+            <button type="submit" class="transaction-submit" id="impSubmit">
+                <span id="impSubmitLabel">Impor transaksi</span>
+                <span>→</span>
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<div class="imp-toast" id="impToast"></div>
+
+@endsection
+
+
+@section('scripts')
+<script>
+(function () {
+
+    var D = @json($payload);
+
+    var rows = D.rows;
+    var byId = {};
+    var catById = {};
+    var catsByType = { income: [], expense: [] };
+    var state = { filter: 'all', q: '' };
+    var dirty = false;
+
+    rows.forEach(function (r) {
+        r.sel = false;
+        byId[r.id] = r;
+    });
+
+    D.categories.forEach(function (c) {
+        catById[c.id] = c;
+
+        if (catsByType[c.type]) {
+            catsByType[c.type].push(c);
+        }
+    });
+
+    var tbody = document.getElementById('impBody');
+    var emptyBox = document.getElementById('impEmpty');
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function money(n) {
+        return 'Rp ' + Number(n).toLocaleString('id-ID');
+    }
+
+    function fmtDate(d) {
+        return String(d).split('-').reverse().join('/');
+    }
+
+    function incomplete(r) {
+        return !r.wallet_id || !r.category_id || !r.owner_id;
+    }
+
+    function toast(message) {
+        var el = document.getElementById('impToast');
+
+        el.textContent = message;
+        el.classList.add('is-show');
+
+        clearTimeout(toast.t);
+        toast.t = setTimeout(function () {
+            el.classList.remove('is-show');
+        }, 2600);
+    }
+
+    function options(list, selected, placeholder) {
+        var html = placeholder ? '<option value="">' + placeholder + '</option>' : '';
+
+        list.forEach(function (item) {
+            html += '<option value="' + item.id + '"' +
+                (String(item.id) === String(selected) ? ' selected' : '') + '>' +
+                esc(item.name) + '</option>';
+        });
+
+        return html;
+    }
+
+    /* ---------- baris ---------- */
+
+    function rowHtml(r) {
+        var cls = ['imp-row'];
+
+        if (r.skip) {
+            cls.push('is-skipped');
+        } else if (incomplete(r)) {
+            cls.push('is-todo');
+        }
+
+        if (r.error) {
+            cls.push('has-error');
+        }
+
+        var cats = catsByType[r.type] || [];
+        var catCls = 'js-cat' + (!r.category_id && !r.skip ? ' is-empty' : '') + (r.sug ? ' is-suggested' : '');
+
+        return '<tr class="' + cls.join(' ') + '" data-id="' + r.id + '">' +
+            '<td><input type="checkbox" class="js-sel"' + (r.sel ? ' checked' : '') + '></td>' +
+            '<td class="imp-num">' + r.src + '</td>' +
+            '<td>' + fmtDate(r.date) + (r.dup ? '<span class="imp-tag imp-tag-dup">Duplikat?</span>' : '') + '</td>' +
+            '<td class="imp-c-notes"><input type="text" class="js-notes" maxlength="1000" value="' + esc(r.notes) + '">' +
+                (r.error ? '<div class="imp-error">' + esc(r.error) + '</div>' : '') + '</td>' +
+            '<td class="imp-amt ' + (r.type === 'income' ? 'is-in' : 'is-out') + '">' +
+                (r.type === 'income' ? '+ ' : '− ') + money(r.amount) + '</td>' +
+            '<td><select class="js-type">' +
+                '<option value="income"' + (r.type === 'income' ? ' selected' : '') + '>Pemasukan</option>' +
+                '<option value="expense"' + (r.type === 'expense' ? ' selected' : '') + '>Pengeluaran</option>' +
+            '</select></td>' +
+            '<td><select class="js-wallet' + (!r.wallet_id && !r.skip ? ' is-empty' : '') + '">' +
+                options(D.wallets, r.wallet_id, 'Pilih wallet') + '</select></td>' +
+            '<td><select class="' + catCls + '" title="' + (r.sug ? 'Disarankan otomatis' : '') + '">' +
+                options(cats, r.category_id, 'Pilih kategori') + '</select></td>' +
+            '<td><select class="js-owner' + (!r.owner_id && !r.skip ? ' is-empty' : '') + '">' +
+                options(D.users, r.owner_id, 'Pilih pemilik') + '</select></td>' +
+            '<td><button type="button" class="imp-btn js-skip">' + (r.skip ? 'Sertakan' : 'Lewati') + '</button></td>' +
+        '</tr>';
+    }
+
+    function matchesFilter(r) {
+        switch (state.filter) {
+            case 'todo': return !r.skip && incomplete(r);
+            case 'ok':   return !r.skip && !incomplete(r);
+            case 'dup':  return r.dup;
+            case 'skip': return r.skip;
+            default:     return true;
+        }
+    }
+
+    function matchesSearch(r) {
+        if (!state.q) {
+            return true;
+        }
+
+        var hay = (r.notes + ' ' + r.amount + ' ' + r.date + ' ' + fmtDate(r.date)).toLowerCase();
+
+        return hay.indexOf(state.q) !== -1;
+    }
+
+    function visibleRows() {
+        return rows.filter(function (r) {
+            return matchesFilter(r) && matchesSearch(r);
+        });
+    }
+
+    function render() {
+        var list = visibleRows();
+
+        tbody.innerHTML = list.map(rowHtml).join('');
+        emptyBox.style.display = list.length ? 'none' : 'block';
+
+        document.getElementById('selAll').checked = list.length > 0 && list.every(function (r) {
+            return r.sel;
+        });
+
+        updateStats();
+        updateSelection();
+    }
+
+    function refreshRow(id) {
+        var tr = tbody.querySelector('tr[data-id="' + id + '"]');
+
+        if (!tr) {
+            return;
+        }
+
+        var holder = document.createElement('tbody');
+
+        holder.innerHTML = rowHtml(byId[id]);
+        tr.replaceWith(holder.firstElementChild);
+
+        updateStats();
+    }
+
+    /* ---------- statistik & seleksi ---------- */
+
+    function updateStats() {
+        var ok = 0, todo = 0, dup = 0, skip = 0, go = 0;
+
+        rows.forEach(function (r) {
+            if (r.dup) {
+                dup++;
+            }
+
+            if (r.skip) {
+                skip++;
+                return;
+            }
+
+            go++;
+
+            if (incomplete(r)) {
+                todo++;
+            } else {
+                ok++;
+            }
+        });
+
+        document.getElementById('cAll').textContent = rows.length;
+        document.getElementById('cTodo').textContent = todo;
+        document.getElementById('cOk').textContent = ok;
+        document.getElementById('cDup').textContent = dup;
+        document.getElementById('cSkip').textContent = skip;
+
+        document.getElementById('impSubmitLabel').textContent = go > 0
+            ? 'Impor ' + go + ' transaksi'
+            : 'Tidak ada transaksi untuk diimpor';
+
+        document.getElementById('impSubmit').dataset.todo = todo;
+        document.getElementById('impSubmit').dataset.go = go;
+    }
+
+    function selectedRows() {
+        return rows.filter(function (r) {
+            return r.sel;
+        });
+    }
+
+    function updateSelection() {
+        var n = selectedRows().length;
+
+        document.getElementById('selCount').textContent = n;
+        document.getElementById('impBulk').classList.toggle('is-active', n > 0);
+    }
+
+    function markDirty() {
+        dirty = true;
+    }
+
+    /* ---------- bilah massal ---------- */
+
+    function buildBulk() {
+        var cat = '<option value="">Kategori…</option>';
+
+        [['income', 'Pemasukan'], ['expense', 'Pengeluaran']].forEach(function (g) {
+            cat += '<optgroup label="' + g[1] + '">' + options(catsByType[g[0]], '', '') + '</optgroup>';
+        });
+
+        document.getElementById('bulkCat').innerHTML = cat;
+        document.getElementById('bulkWallet').innerHTML = options(D.wallets, '', 'Wallet…');
+        document.getElementById('bulkOwner').innerHTML = options(D.users, '', 'Pemilik…');
+    }
+
+    function finishBulk(select) {
+        select.value = '';
+        rows.forEach(function (r) {
+            r.sel = false;
+        });
+
+        markDirty();
+        render();
+    }
+
+    document.getElementById('bulkCat').addEventListener('change', function () {
+        var cat = catById[this.value];
+
+        if (!cat) {
+            return;
+        }
+
+        var applied = 0, mismatch = 0;
+
+        selectedRows().forEach(function (r) {
+            if (r.type === cat.type) {
+                r.category_id = cat.id;
+                r.sug = false;
+                applied++;
+            } else {
+                mismatch++;
+            }
+        });
+
+        toast('Kategori diterapkan ke ' + applied + ' baris' +
+            (mismatch ? ' · ' + mismatch + ' baris dilewati karena jenisnya berbeda' : ''));
+
+        finishBulk(this);
+    });
+
+    document.getElementById('bulkType').addEventListener('change', function () {
+        var type = this.value;
+
+        if (!type) {
+            return;
+        }
+
+        selectedRows().forEach(function (r) {
+            r.type = type;
+
+            if (r.category_id && catById[r.category_id] && catById[r.category_id].type !== type) {
+                r.category_id = null;
+                r.sug = false;
+            }
+        });
+
+        finishBulk(this);
+    });
+
+    document.getElementById('bulkWallet').addEventListener('change', function () {
+        var v = this.value;
+
+        if (v) {
+            selectedRows().forEach(function (r) {
+                r.wallet_id = parseInt(v, 10);
+            });
+
+            finishBulk(this);
+        }
+    });
+
+    document.getElementById('bulkOwner').addEventListener('change', function () {
+        var v = this.value;
+
+        if (v) {
+            selectedRows().forEach(function (r) {
+                r.owner_id = parseInt(v, 10);
+            });
+
+            finishBulk(this);
+        }
+    });
+
+    document.getElementById('bulkSkip').addEventListener('click', function () {
+        selectedRows().forEach(function (r) {
+            r.skip = true;
+        });
+
+        finishBulk(document.getElementById('bulkCat'));
+    });
+
+    document.getElementById('bulkInclude').addEventListener('click', function () {
+        selectedRows().forEach(function (r) {
+            r.skip = false;
+        });
+
+        finishBulk(document.getElementById('bulkCat'));
+    });
+
+    document.getElementById('bulkClear').addEventListener('click', function () {
+        rows.forEach(function (r) {
+            r.sel = false;
+        });
+
+        render();
+    });
+
+    document.getElementById('selEmptyCat').addEventListener('click', function () {
+        var count = 0;
+
+        rows.forEach(function (r) {
+            r.sel = false;
+        });
+
+        visibleRows().forEach(function (r) {
+            if (!r.skip && !r.category_id) {
+                r.sel = true;
+                count++;
+            }
+        });
+
+        render();
+        toast(count + ' baris belum berkategori dipilih');
+    });
+
+    document.getElementById('selAll').addEventListener('change', function () {
+        var checked = this.checked;
+
+        visibleRows().forEach(function (r) {
+            r.sel = checked;
+        });
+
+        render();
+    });
+
+    /* ---------- filter & pencarian ---------- */
+
+    document.getElementById('impChips').addEventListener('click', function (e) {
+        var chip = e.target.closest('.imp-chip');
+
+        if (!chip) {
+            return;
+        }
+
+        state.filter = chip.dataset.filter;
+
+        document.querySelectorAll('.imp-chip').forEach(function (c) {
+            c.classList.toggle('is-active', c === chip);
+        });
+
+        render();
+    });
+
+    var searchTimer = null;
+
+    document.getElementById('impSearch').addEventListener('input', function () {
+        var value = this.value;
+
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+            state.q = value.trim().toLowerCase();
+            render();
+        }, 150);
+    });
+
+    /* ---------- edit per baris (delegasi event) ---------- */
+
+    tbody.addEventListener('change', function (e) {
+        var tr = e.target.closest('tr');
+
+        if (!tr) {
+            return;
+        }
+
+        var r = byId[tr.dataset.id];
+        var cls = e.target.classList;
+
+        if (cls.contains('js-sel')) {
+            r.sel = e.target.checked;
+            updateSelection();
+            return;
+        }
+
+        if (cls.contains('js-type')) {
+            r.type = e.target.value;
+
+            if (r.category_id && catById[r.category_id] && catById[r.category_id].type !== r.type) {
+                r.category_id = null;
+            }
+
+            r.sug = false;
+        } else if (cls.contains('js-wallet')) {
+            r.wallet_id = e.target.value ? parseInt(e.target.value, 10) : null;
+        } else if (cls.contains('js-cat')) {
+            r.category_id = e.target.value ? parseInt(e.target.value, 10) : null;
+            r.sug = false;
+        } else if (cls.contains('js-owner')) {
+            r.owner_id = e.target.value ? parseInt(e.target.value, 10) : null;
+        } else {
+            return;
+        }
+
+        markDirty();
+        refreshRow(r.id);
+    });
+
+    tbody.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('js-notes')) {
+            return;
+        }
+
+        var tr = e.target.closest('tr');
+
+        byId[tr.dataset.id].notes = e.target.value;
+        markDirty();
+    });
+
+    tbody.addEventListener('click', function (e) {
+        var btn = e.target.closest('.js-skip');
+
+        if (!btn) {
+            return;
+        }
+
+        var r = byId[btn.closest('tr').dataset.id];
+
+        r.skip = !r.skip;
+        markDirty();
+        refreshRow(r.id);
+    });
+
+    /* ---------- simpan ---------- */
+
+    document.getElementById('confirmForm').addEventListener('submit', function (e) {
+        var submit = document.getElementById('impSubmit');
+        var todo = parseInt(submit.dataset.todo || '0', 10);
+        var go = parseInt(submit.dataset.go || '0', 10);
+
+        if (go === 0) {
+            e.preventDefault();
+            toast('Tidak ada baris yang akan diimpor.');
+            return;
+        }
+
+        if (todo > 0) {
+            e.preventDefault();
+
+            state.filter = 'todo';
+            state.q = '';
+            document.getElementById('impSearch').value = '';
+
+            document.querySelectorAll('.imp-chip').forEach(function (c) {
+                c.classList.toggle('is-active', c.dataset.filter === 'todo');
+            });
+
+            render();
+            toast(todo + ' baris belum lengkap. Isi kategori/pemilik atau lewati barisnya.');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
+        var payload = rows.map(function (r) {
+            return {
+                id: r.id,
+                src: r.src,
+                date: r.date,
+                notes: r.notes,
+                amount: r.amount,
+                type: r.type,
+                wallet_id: r.wallet_id,
+                category_id: r.category_id,
+                owner_id: r.owner_id,
+                skip: !!r.skip
+            };
+        });
+
+        document.getElementById('payload').value = JSON.stringify(payload);
+
+        dirty = false;
+        submit.disabled = true;
+        document.getElementById('impSubmitLabel').textContent = 'Mengimpor ' + go + ' transaksi… jangan tutup halaman';
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+        if (dirty) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    buildBulk();
+    render();
+
+})();
+</script>
+@endsection
