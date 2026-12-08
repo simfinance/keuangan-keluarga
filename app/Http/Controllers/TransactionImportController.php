@@ -528,11 +528,40 @@ class TransactionImportController extends Controller
             ->orderBy('nama')
             ->get(['id', 'nama', 'type']);
 
+        $preview = array_slice($grid, 0, 12);
+
+        foreach ($preview as &$line)
+        {
+            if ((int) $line['r'] <= (int) $guess['header'])
+            {
+                continue;
+            }
+
+            $dateColumn = (int) $guess['date'];
+
+            if (!isset($line['c'][$dateColumn]))
+            {
+                continue;
+            }
+
+            $parsedDate = $this->parseDate($line['c'][$dateColumn]);
+
+            if ($parsedDate !== null)
+            {
+                $line['c'][$dateColumn] = date('d/m/Y', strtotime($parsedDate));
+            }
+        }
+        unset($line);
+
+        $defaultWalletId = isset($guess['wallet_id'])
+            ? $guess['wallet_id']
+            : ($wallets->isNotEmpty() ? (int) $wallets->first()->id : null);
+
         return view('transaction.import_map', [
             'token' => $token,
             'filename' => $filename,
             'error' => $error,
-            'preview' => array_slice($grid, 0, 12),
+            'preview' => $preview,
             'headerRows' => array_slice(array_column($grid, 'r'), 0, 10),
             'colLabels' => $this->columnLabels($grid, $guess['header']),
             'guess' => $guess,
@@ -540,7 +569,7 @@ class TransactionImportController extends Controller
             'familyUsers' => $familyUsers,
             'categories' => $categories,
             'defaultOwnerId' => isset($guess['owner_id']) ? $guess['owner_id'] : (int) auth()->id(),
-            'defaultWalletId' => isset($guess['wallet_id']) ? $guess['wallet_id'] : null,
+            'defaultWalletId' => $defaultWalletId,
             'totalRows' => count($grid)
         ]);
     }
