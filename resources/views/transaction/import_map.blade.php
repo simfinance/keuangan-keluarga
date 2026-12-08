@@ -119,11 +119,38 @@
                     </select>
                 </div>
 
-                <div class="transaction-field">
+                <div class="transaction-field transaction-field-full">
+                    <label for="amountMode">Format nominal pada Excel</label>
+                    <select name="amount_mode" id="amountMode">
+                        <option value="single" {{ ($guess['amount_mode'] ?? 'single') === 'single' ? 'selected' : '' }}>Satu kolom nominal (tanda minus = pengeluaran)</option>
+                        <option value="columns" {{ ($guess['amount_mode'] ?? 'single') === 'columns' ? 'selected' : '' }}>Dua kolom: uang masuk dan uang keluar</option>
+                    </select>
+                    <small class="imp-field-help">Ekspor ShopeePay biasanya memakai kolom Masuk dan Keluar. Sistem mengenali jenis transaksi dari kolom yang terisi.</small>
+                </div>
+
+                <div class="transaction-field" id="singleAmountField">
                     <label for="colAmount">Kolom nominal</label>
                     <select name="col_amount" id="colAmount" data-role="amount">
                         @foreach($colLabels as $i => $label)
-                            <option value="{{ $i }}" {{ (int) $guess['amount'] === $i ? 'selected' : '' }}>{{ $label }}</option>
+                            <option value="{{ $i }}" {{ isset($guess['amount']) && (int) $guess['amount'] === $i ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="transaction-field" id="incomeAmountField">
+                    <label for="colIncome">Kolom uang masuk</label>
+                    <select name="col_income" id="colIncome" data-role="income">
+                        @foreach($colLabels as $i => $label)
+                            <option value="{{ $i }}" {{ isset($guess['income']) && (int) $guess['income'] === $i ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="transaction-field" id="expenseAmountField">
+                    <label for="colExpense">Kolom uang keluar</label>
+                    <select name="col_expense" id="colExpense" data-role="expense">
+                        @foreach($colLabels as $i => $label)
+                            <option value="{{ $i }}" {{ isset($guess['expense']) && (int) $guess['expense'] === $i ? 'selected' : '' }}>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -133,7 +160,7 @@
         </section>
 
         {{-- JENIS --}}
-        <section class="transaction-card">
+        <section class="transaction-card" id="typeModeSection">
 
             <div class="transaction-card-heading">
                 <div>
@@ -224,31 +251,57 @@
 
 @section('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-
+document.addEventListener('DOMContentLoaded', function ()
+{
     var table = document.getElementById('impPreview');
-    var roles = ['date', 'notes', 'amount'];
+    var amountMode = document.getElementById('amountMode');
 
-    function highlight() {
-        table.querySelectorAll('[data-col]').forEach(function (el) {
-            el.classList.remove('col-date', 'col-notes', 'col-amount');
+    function updateAmountMode()
+    {
+        var columnsMode = amountMode.value === 'columns';
+
+        document.getElementById('singleAmountField').style.display = columnsMode ? 'none' : '';
+        document.getElementById('incomeAmountField').style.display = columnsMode ? '' : 'none';
+        document.getElementById('expenseAmountField').style.display = columnsMode ? '' : 'none';
+        document.getElementById('typeModeSection').style.display = columnsMode ? 'none' : '';
+    }
+
+    function highlight()
+    {
+        table.querySelectorAll('[data-col]').forEach(function (el)
+        {
+            el.classList.remove('col-date', 'col-notes', 'col-amount', 'col-income', 'col-expense');
         });
 
-        roles.forEach(function (role) {
+        ['date', 'notes', 'amount', 'income', 'expense'].forEach(function (role)
+        {
             var select = document.querySelector('select[data-role="' + role + '"]');
 
-            table.querySelectorAll('[data-col="' + select.value + '"]').forEach(function (el) {
+            if (!select || select.closest('.transaction-field').style.display === 'none')
+            {
+                return;
+            }
+
+            table.querySelectorAll('[data-col="' + select.value + '"]').forEach(function (el)
+            {
                 el.classList.add('col-' + role);
             });
         });
     }
 
-    document.querySelectorAll('select[data-role]').forEach(function (select) {
+    document.querySelectorAll('select[data-role]').forEach(function (select)
+    {
         select.addEventListener('change', highlight);
     });
 
-    highlight();
+    amountMode.addEventListener('change', function ()
+    {
+        updateAmountMode();
+        highlight();
+    });
 
+    updateAmountMode();
+    highlight();
 });
 </script>
 @endsection

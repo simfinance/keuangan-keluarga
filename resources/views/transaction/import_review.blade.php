@@ -26,6 +26,13 @@
         </div>
     @endif
 
+    @if(!empty($flash['rolled_back']))
+        <div class="transaction-alert transaction-alert-error">
+            <div class="transaction-alert-icon">!</div>
+            <div>Belum ada transaksi yang disimpan. Seluruh proses dibatalkan karena ada baris yang tidak valid. Perbaiki baris bermasalah, lalu kirim ulang.</div>
+        </div>
+    @endif
+
     @if(!empty($flash['failed']))
         <div class="transaction-alert transaction-alert-error">
             <div class="transaction-alert-icon">!</div>

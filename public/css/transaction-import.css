@@ -1,0 +1,447 @@
+.imp-steps
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+}
+
+.imp-steps li
+{
+    flex: 1 1 150px;
+    padding: 10px 12px;
+    border: 1px solid rgba(119, 164, 204, .14);
+    border-radius: 10px;
+    color: #71849d;
+    background: rgba(4, 15, 28, .45);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.imp-steps li.is-current
+{
+    border-color: rgba(98, 217, 255, .4);
+    color: #bceeff;
+    background: rgba(35, 93, 124, .18);
+}
+
+.imp-drop
+{
+    display: flex;
+    min-height: 190px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 25px;
+    border: 1px dashed rgba(98, 217, 255, .35);
+    border-radius: 16px;
+    background: rgba(4, 15, 28, .48);
+    color: #dceeff;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.imp-drop:hover,
+.imp-drop.is-over
+{
+    border-color: rgba(98, 217, 255, .75);
+    background: rgba(35, 93, 124, .16);
+}
+
+.imp-drop strong
+{
+    font-size: 14px;
+}
+
+.imp-drop small,
+.imp-tips,
+.imp-field-help,
+.imp-hint
+{
+    color: #8194ad;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.imp-tips
+{
+    margin: 16px 0 0;
+    padding-left: 19px;
+}
+
+.imp-tips li + li
+{
+    margin-top: 6px;
+}
+
+.imp-preview,
+.imp-table
+{
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: #dce8f6;
+    font-size: 11px;
+}
+
+.imp-scroll
+{
+    width: 100%;
+    overflow: auto;
+    border: 1px solid rgba(119, 164, 204, .12);
+    border-radius: 12px;
+}
+
+.imp-preview th,
+.imp-preview td,
+.imp-table th,
+.imp-table td
+{
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(119, 164, 204, .09);
+    white-space: nowrap;
+}
+
+.imp-preview th,
+.imp-table th
+{
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #13243a;
+    color: #a9bdd5;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.imp-preview tr:last-child td,
+.imp-table tr:last-child td
+{
+    border-bottom: 0;
+}
+
+.imp-num
+{
+    color: #7288a3;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.imp-legend
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 12px;
+    color: #8194ad;
+    font-size: 10px;
+}
+
+.imp-legend span
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.imp-legend i
+{
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+}
+
+.imp-preview .col-date
+{
+    background: rgba(37, 99, 235, .14);
+}
+
+.imp-preview .col-notes
+{
+    background: rgba(217, 119, 6, .12);
+}
+
+.imp-preview .col-amount,
+.imp-preview .col-income
+{
+    background: rgba(22, 163, 74, .13);
+}
+
+.imp-preview .col-expense
+{
+    background: rgba(220, 70, 80, .13);
+}
+
+.imp-mode-grid
+{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.imp-mode
+{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px;
+    border: 1px solid rgba(119, 164, 204, .14);
+    border-radius: 11px;
+    background: rgba(4, 15, 28, .42);
+    color: #dce8f6;
+    cursor: pointer;
+}
+
+.imp-mode strong
+{
+    font-size: 11px;
+}
+
+.imp-mode small
+{
+    color: #8194ad;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.imp-toolbar
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin: 15px 0;
+}
+
+.imp-toolbar input,
+.imp-toolbar select,
+.imp-bulk select,
+.imp-table select,
+.imp-table input[type="text"]
+{
+    min-height: 36px;
+    padding: 0 9px;
+    border: 1px solid rgba(119, 164, 204, .16);
+    border-radius: 8px;
+    outline: none;
+    background: #0a192b;
+    color: #e7f0fb;
+    font: inherit;
+}
+
+.imp-toolbar input[type="search"]
+{
+    flex: 1 1 220px;
+}
+
+.imp-bulk
+{
+    display: none;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid rgba(98, 217, 255, .18);
+    border-radius: 11px;
+    background: rgba(35, 93, 124, .09);
+}
+
+.imp-bulk.is-active
+{
+    display: flex;
+}
+
+.imp-sel-count
+{
+    color: #bceeff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.imp-btn
+{
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid rgba(119, 164, 204, .17);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .035);
+    color: #c9d8e9;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.imp-btn:hover
+{
+    border-color: rgba(98, 217, 255, .35);
+    color: #fff;
+}
+
+.imp-table
+{
+    min-width: 1120px;
+}
+
+.imp-table td
+{
+    vertical-align: middle;
+}
+
+.imp-table .imp-c-notes
+{
+    min-width: 230px;
+}
+
+.imp-table .imp-c-notes input
+{
+    width: 100%;
+    min-width: 210px;
+}
+
+.imp-table select
+{
+    min-width: 130px;
+    max-width: 175px;
+}
+
+.imp-table .is-empty
+{
+    border-color: rgba(255, 180, 80, .45);
+}
+
+.imp-table .is-suggested
+{
+    border-color: rgba(98, 217, 255, .5);
+    background: rgba(35, 93, 124, .2);
+}
+
+.imp-row.is-skipped
+{
+    opacity: .42;
+}
+
+.imp-row.has-error td
+{
+    background: rgba(190, 55, 65, .07);
+}
+
+.imp-amt
+{
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.imp-amt.is-in
+{
+    color: #67d8a3;
+}
+
+.imp-amt.is-out
+{
+    color: #ff9ca6;
+}
+
+.imp-tag
+{
+    display: inline-block;
+    margin-left: 6px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.imp-tag-dup
+{
+    background: rgba(235, 170, 70, .13);
+    color: #f3c879;
+}
+
+.imp-error
+{
+    margin-top: 5px;
+    color: #ff9ca6;
+    font-size: 10px;
+    white-space: normal;
+}
+
+.imp-empty
+{
+    padding: 24px;
+    color: #8194ad;
+    text-align: center;
+}
+
+.imp-toast
+{
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1000;
+    max-width: min(420px, calc(100% - 36px));
+    padding: 12px 15px;
+    border: 1px solid rgba(98, 217, 255, .22);
+    border-radius: 10px;
+    background: #13243a;
+    color: #e7f0fb;
+    font-size: 11px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: .2s ease;
+}
+
+.imp-toast.is-show
+{
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.imp-skipped
+{
+    margin-top: 16px;
+}
+
+.imp-skipped summary
+{
+    color: #a9bdd5;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.imp-field-help
+{
+    display: block;
+    margin-top: 6px;
+}
+
+@media (max-width: 640px)
+{
+    .imp-toolbar
+    {
+        align-items: stretch;
+    }
+
+    .imp-toolbar > *
+    {
+        width: 100%;
+    }
+
+    .imp-bulk > *
+    {
+        flex: 1 1 100%;
+    }
+
+    .imp-steps li
+    {
+        flex-basis: 100%;
+    }
+}

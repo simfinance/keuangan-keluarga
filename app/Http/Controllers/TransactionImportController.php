@@ -8,6 +8,7 @@ use App\Transaction;
 use App\User;
 use App\Wallet;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -109,7 +110,10 @@ class TransactionImportController extends Controller
             'header_row' => 'required|integer|min:0|max:50',
             'col_date' => 'required|integer|min:0',
             'col_notes' => 'required|integer|min:0',
-            'col_amount' => 'required|integer|min:0',
+            'amount_mode' => 'required|in:single,columns',
+            'col_amount' => 'nullable|integer|min:0',
+            'col_income' => 'nullable|integer|min:0',
+            'col_expense' => 'nullable|integer|min:0',
             'type_mode' => 'required|in:sign,income,expense',
             'wallet_id' => 'required|integer',
             'owner_id' => 'required|integer'
@@ -129,15 +133,33 @@ class TransactionImportController extends Controller
             'header' => (int) $request->input('header_row'),
             'date' => (int) $request->input('col_date'),
             'notes' => (int) $request->input('col_notes'),
-            'amount' => (int) $request->input('col_amount'),
+            'amount_mode' => $request->input('amount_mode'),
+            'amount' => $request->filled('col_amount') ? (int) $request->input('col_amount') : null,
+            'income' => $request->filled('col_income') ? (int) $request->input('col_income') : null,
+            'expense' => $request->filled('col_expense') ? (int) $request->input('col_expense') : null,
             'mode' => $request->input('type_mode'),
             'wallet_id' => (int) $request->input('wallet_id'),
             'owner_id' => (int) $request->input('owner_id')
         ];
 
-        if (count(array_unique([$guess['date'], $guess['notes'], $guess['amount']])) !== 3)
+        if ($guess['amount_mode'] === 'single')
         {
-            return $this->renderMap($token, $grid, $guess, null, 'Kolom tanggal, keterangan, dan nominal harus berbeda.');
+            $mappedColumns = [$guess['date'], $guess['notes'], $guess['amount']];
+
+            if ($guess['amount'] === null || count(array_unique($mappedColumns)) !== 3)
+            {
+                return $this->renderMap($token, $grid, $guess, null, 'Kolom tanggal, keterangan, dan nominal harus berbeda.');
+            }
+        }
+        else
+        {
+            $mappedColumns = [$guess['date'], $guess['notes'], $guess['income'], $guess['expense']];
+
+            if ($guess['income'] === null || $guess['expense'] === null
+                || count(array_unique($mappedColumns)) !== 4)
+            {
+                return $this->renderMap($token, $grid, $guess, null, 'Kolom tanggal, keterangan, uang masuk, dan uang keluar harus berbeda.');
+            }
         }
 
         $familyId = (int) $request->user()->family_id;
@@ -171,31 +193,74 @@ class TransactionImportController extends Controller
             $cells = $line['c'];
             $rawDate = isset($cells[$guess['date']]) ? $cells[$guess['date']] : '';
             $rawNotes = isset($cells[$guess['notes']]) ? $cells[$guess['notes']] : '';
-            $rawAmount = isset($cells[$guess['amount']]) ? $cells[$guess['amount']] : '';
+            $rawAmount = $guess['amount_mode'] === 'single'
+                ? (isset($cells[$guess['amount']]) ? $cells[$guess['amount']] : '')
+                : '';
+            $rawIncome = $guess['amount_mode'] === 'columns'
+                ? (isset($cells[$guess['income']]) ? $cells[$guess['income']] : '')
+                : '';
+            $rawExpense = $guess['amount_mode'] === 'columns'
+                ? (isset($cells[$guess['expense']]) ? $cells[$guess['expense']] : '')
+                : '';
 
             $date = $this->parseDate($rawDate);
-            $amount = $this->parseAmount($rawAmount);
+            $amount = null;
+            $type = '';
+            $amountError = false;
 
-            if ($date === null || $amount === null || $amount === 0)
+            if ($guess['amount_mode'] === 'columns')
+            {
+                $incomeAmount = $this->parseAmount($rawIncome);
+                $expenseAmount = $this->parseAmount($rawExpense);
+                $hasIncome = $incomeAmount !== null && $incomeAmount != 0;
+                $hasExpense = $expenseAmount !== null && $expenseAmount != 0;
+
+                if ($hasIncome && $hasExpense)
+                {
+                    $amountError = true;
+                }
+                elseif ($hasIncome)
+                {
+                    $type = 'income';
+                    $amount = abs($incomeAmount);
+                }
+                elseif ($hasExpense)
+                {
+                    $type = 'expense';
+                    $amount = abs($expenseAmount);
+                }
+                else
+                {
+                    $amountError = true;
+                }
+            }
+            else
+            {
+                $amount = $this->parseAmount($rawAmount);
+
+                if ($amount !== null && $amount != 0)
+                {
+                    $type = $guess['mode'] === 'sign'
+                        ? ($amount < 0 ? 'expense' : 'income')
+                        : $guess['mode'];
+                }
+                else
+                {
+                    $amountError = true;
+                }
+            }
+
+            if ($date === null || $amountError || $amount === null || $amount === 0)
             {
                 $skipped[] = [
                     'r' => $r,
                     'date' => mb_substr((string) $rawDate, 0, 40),
                     'notes' => mb_substr((string) $rawNotes, 0, 80),
-                    'amount' => mb_substr((string) $rawAmount, 0, 40),
-                    'reason' => $date === null ? 'Tanggal tidak terbaca' : 'Nominal tidak terbaca / nol'
+                    'amount' => mb_substr((string) ($guess['amount_mode'] === 'single' ? $rawAmount : ($rawIncome . ' / ' . $rawExpense)), 0, 40),
+                    'reason' => $date === null ? 'Tanggal tidak terbaca' : 'Nominal tidak terbaca, nol, atau terisi di dua kolom'
                 ];
 
                 continue;
-            }
-
-            if ($guess['mode'] === 'sign')
-            {
-                $type = $amount < 0 ? 'expense' : 'income';
-            }
-            else
-            {
-                $type = $guess['mode'];
             }
 
             $notes = trim(preg_replace('/\s+/u', ' ', (string) $rawNotes));
@@ -318,53 +383,78 @@ class TransactionImportController extends Controller
 
         $user = $request->user();
         $imported = 0;
-        $failed = [];
+        $errorsById = [];
 
-        foreach ($todo as $row)
+        DB::beginTransaction();
+
+        try
         {
-            $error = $this->precheck($row);
-
-            if ($error === null)
+            foreach ($todo as $row)
             {
-                try
-                {
-                    $service->create([
-                        'type' => $row['type'],
-                        'wallet_id' => $row['wallet_id'],
-                        'category_id' => $row['category_id'],
-                        'amount' => $row['amount'],
-                        'date' => $row['date'],
-                        'notes' => $row['notes'],
-                        'allocations' => [
-                            [
-                                'user_id' => $row['owner_id'],
-                                'direction' => $row['type'] === 'income' ? 'credit' : 'debit',
-                                'amount' => $row['amount'],
-                                'notes' => null
-                            ]
-                        ]
-                    ], $user);
+                $error = $this->precheck($row);
 
-                    $imported++;
-                    continue;
-                }
-                catch (ValidationException $e)
+                if ($error === null)
                 {
-                    $messages = collect($e->errors())->flatten()->all();
-                    $error = count($messages) ? $messages[0] : 'Data tidak valid.';
+                    try
+                    {
+                        $service->create([
+                            'type' => $row['type'],
+                            'wallet_id' => $row['wallet_id'],
+                            'category_id' => $row['category_id'],
+                            'amount' => $row['amount'],
+                            'date' => $row['date'],
+                            'notes' => $row['notes'],
+                            'allocations' => [
+                                [
+                                    'user_id' => $row['owner_id'],
+                                    'direction' => $row['type'] === 'income' ? 'credit' : 'debit',
+                                    'amount' => $row['amount'],
+                                    'notes' => null
+                                ]
+                            ]
+                        ], $user);
+
+                        $imported++;
+                    }
+                    catch (ValidationException $e)
+                    {
+                        $messages = collect($e->errors())->flatten()->all();
+                        $error = count($messages) ? $messages[0] : 'Data tidak valid.';
+                    }
+                    catch (\Exception $e)
+                    {
+                        report($e);
+                        $error = 'Terjadi kesalahan saat menyimpan transaksi.';
+                    }
                 }
-                catch (\Exception $e)
+
+                if ($error !== null)
                 {
-                    report($e);
-                    $error = 'Terjadi kesalahan saat menyimpan baris ini.';
+                    $errorsById[$row['id']] = $error;
                 }
             }
 
-            $row['error'] = $error;
-            $failed[] = $row;
+            if (count($errorsById) > 0)
+            {
+                DB::rollBack();
+                $imported = 0;
+            }
+            else
+            {
+                DB::commit();
+            }
+        }
+        catch (\Exception $e)
+        {
+            DB::rollBack();
+            report($e);
+
+            return redirect()
+                ->route('transaction.import')
+                ->withErrors(['file' => 'Import gagal diproses. Tidak ada transaksi yang disimpan. Silakan coba kembali.']);
         }
 
-        if (count($failed) === 0)
+        if (count($errorsById) === 0)
         {
             $message = $imported . ' transaksi berhasil diimpor.';
 
@@ -378,13 +468,18 @@ class TransactionImportController extends Controller
                 ->with('success', $message);
         }
 
-        usort($failed, function ($a, $b) {
-            return $a['id'] - $b['id'];
-        });
+        foreach ($todo as &$row)
+        {
+            $row['error'] = isset($errorsById[$row['id']])
+                ? $errorsById[$row['id']]
+                : 'Belum disimpan karena ada baris lain yang gagal. Periksa kembali setelah memperbaiki baris bermasalah.';
+        }
+        unset($row);
 
-        return $this->review($failed, [], [
-            'imported' => $imported,
-            'failed' => count($failed)
+        return $this->review($todo, [], [
+            'imported' => 0,
+            'failed' => count($errorsById),
+            'rolled_back' => true
         ]);
     }
 
@@ -545,6 +640,8 @@ class TransactionImportController extends Controller
             }
         }
 
+        $seenInFile = [];
+
         foreach ($rows as &$row)
         {
             $dupKey = $row['date'] . '|' . $row['amount'] . '|' . $row['type'];
@@ -555,6 +652,13 @@ class TransactionImportController extends Controller
                 $row['dup'] = true;
                 $row['skip'] = true;
             }
+            elseif (!empty($seenInFile[$dupKey]))
+            {
+                $row['dup'] = true;
+                $row['skip'] = true;
+            }
+
+            $seenInFile[$dupKey] = true;
 
             $norm = $this->normalize($row['notes']);
             $suggested = null;
@@ -914,6 +1018,8 @@ class TransactionImportController extends Controller
         $keywords = [
             'date' => ['tanggal', 'tgl', 'date', 'waktu'],
             'amount' => ['nominal', 'jumlah', 'amount', 'mutasi', 'nilai', 'total'],
+            'income' => ['masuk', 'kredit', 'credit', 'uang masuk'],
+            'expense' => ['keluar', 'debit', 'debet', 'uang keluar'],
             'notes' => ['keterangan', 'deskripsi', 'uraian', 'description', 'desc', 'catatan', 'remark', 'berita', 'narasi', 'detail', 'transaksi']
         ];
 
@@ -973,7 +1079,7 @@ class TransactionImportController extends Controller
         }
 
         // --- kolom dari teks header
-        $map = ['date' => null, 'amount' => null, 'notes' => null];
+        $map = ['date' => null, 'amount' => null, 'income' => null, 'expense' => null, 'notes' => null];
         $used = [];
 
         $headerCells = [];
@@ -987,7 +1093,7 @@ class TransactionImportController extends Controller
             }
         }
 
-        foreach (['date', 'amount', 'notes'] as $field)
+        foreach (['date', 'amount', 'income', 'expense', 'notes'] as $field)
         {
             foreach ($headerCells as $i => $cell)
             {
@@ -1101,9 +1207,19 @@ class TransactionImportController extends Controller
             $map['date'] = $pick($dateHits);
         }
 
-        if ($map['amount'] === null)
+        if ($map['income'] !== null && $map['expense'] !== null)
         {
-            $map['amount'] = $pick($numHits);
+            $map['amount'] = null;
+        }
+        else
+        {
+            $map['income'] = null;
+            $map['expense'] = null;
+
+            if ($map['amount'] === null)
+            {
+                $map['amount'] = $pick($numHits);
+            }
         }
 
         if ($map['notes'] === null)
@@ -1114,14 +1230,17 @@ class TransactionImportController extends Controller
         // --- mode jenis: ada nominal negatif?
         $hasNegative = false;
 
-        foreach ($data as $cells)
+        if ($map['income'] === null && $map['expense'] === null)
         {
-            $amount = $this->parseAmount(isset($cells[$map['amount']]) ? $cells[$map['amount']] : null);
-
-            if ($amount !== null && $amount < 0)
+            foreach ($data as $cells)
             {
-                $hasNegative = true;
-                break;
+                $amount = $this->parseAmount(isset($cells[$map['amount']]) ? $cells[$map['amount']] : null);
+
+                if ($amount !== null && $amount < 0)
+                {
+                    $hasNegative = true;
+                    break;
+                }
             }
         }
 
@@ -1129,7 +1248,10 @@ class TransactionImportController extends Controller
             'header' => $headerRow,
             'date' => (int) $map['date'],
             'notes' => (int) $map['notes'],
-            'amount' => (int) $map['amount'],
+            'amount_mode' => $map['income'] !== null && $map['expense'] !== null ? 'columns' : 'single',
+            'amount' => $map['amount'] === null ? null : (int) $map['amount'],
+            'income' => $map['income'] === null ? null : (int) $map['income'],
+            'expense' => $map['expense'] === null ? null : (int) $map['expense'],
             'mode' => $hasNegative ? 'sign' : 'expense'
         ];
     }

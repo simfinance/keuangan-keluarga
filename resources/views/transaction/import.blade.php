@@ -54,9 +54,9 @@
         </form>
 
         <ul class="imp-tips">
-            <li>File hanya perlu berisi <strong>tanggal</strong>, <strong>keterangan</strong>, dan <strong>nominal</strong>. Kolom lain boleh ada, akan diabaikan.</li>
+            <li>File perlu memiliki <strong>tanggal</strong> dan <strong>keterangan</strong>, lalu nominal dalam satu kolom atau dua kolom <strong>Masuk</strong> dan <strong>Keluar</strong>. Kolom lain boleh ada.</li>
             <li>Header kolom dan format tanggal/nominal (mis. <em>31/12/2025</em>, <em>Rp 1.250.000</em>, <em>-50.000</em>) dikenali otomatis.</li>
-            <li>Jika file berisi beberapa sheet, yang dibaca adalah sheet yang aktif saat file disimpan.</li>
+            <li>Jika file berisi beberapa sheet, sistem membaca sheet aktif. Header seperti Tanggal, Keterangan, Masuk, dan Keluar akan dikenali otomatis.</li>
             <li>Transaksi yang sudah ada (tanggal, nominal, dan jenis sama) ditandai sebagai kemungkinan duplikat dan tidak ikut diimpor secara default.</li>
         </ul>
 
