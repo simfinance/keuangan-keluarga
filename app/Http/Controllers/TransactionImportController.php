@@ -71,12 +71,13 @@ class TransactionImportController extends Controller
         {
             $grid = $this->readSpreadsheet($path);
         }
-        catch (\Exception $e)
+        catch (\Throwable $e)
         {
             @unlink($path);
+            report($e);
 
             return back()->withErrors([
-                'file' => 'File tidak dapat dibaca: ' . $e->getMessage()
+                'file' => 'File tidak dapat dibaca. Pastikan file Excel tidak rusak, lalu coba simpan ulang sebagai .xlsx atau .csv.'
             ]);
         }
 
@@ -812,13 +813,17 @@ class TransactionImportController extends Controller
 
                 if ($cell->isFormula())
                 {
+                    // Jangan hitung ulang formula Excel saat import.
+                    // Formula pada kolom bantu (misalnya saldo berjalan) dapat
+                    // memicu error evaluator jika file tidak memiliki cached value.
+                    // Kolom formula yang tidak memiliki nilai tersimpan dianggap kosong.
                     try
                     {
-                        $value = $cell->getCalculatedValue();
-                    }
-                    catch (\Exception $e)
-                    {
                         $value = $cell->getOldCalculatedValue();
+                    }
+                    catch (\Throwable $e)
+                    {
+                        $value = null;
                     }
                 }
 
