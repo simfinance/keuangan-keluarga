@@ -210,12 +210,16 @@
                 <div class="transaction-field">
                     <label for="walletId">Wallet</label>
                     <select name="wallet_id" id="walletId" required>
+                        <option value="">Pilih wallet</option>
                         @foreach($wallets as $wallet)
                             <option value="{{ $wallet->id }}" {{ (int) $defaultWalletId === (int) $wallet->id ? 'selected' : '' }}>
                                 {{ $wallet->nama }}
                             </option>
                         @endforeach
                     </select>
+                    @if($wallets->isEmpty())
+                        <small class="imp-field-help">Belum ada wallet aktif untuk keluarga ini. Aktifkan atau tambahkan wallet terlebih dahulu.</small>
+                    @endif
                 </div>
 
                 <div class="transaction-field">
