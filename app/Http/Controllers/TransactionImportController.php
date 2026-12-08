@@ -827,20 +827,35 @@ class TransactionImportController extends Controller
                     }
                 }
 
-                if ($value !== null && is_numeric($value) && ExcelDate::isDateTime($cell))
+                // Tangani tanggal native dari PhpSpreadsheet terlebih dahulu.
+                // Beberapa file Excel menyimpan tanggal sebagai DateTime object,
+                // bukan serial number, sehingga tidak boleh diproses sebagai string.
+                if ($value instanceof \DateTimeInterface)
+                {
+                    $value = $value->format('Y-m-d');
+                }
+                elseif ($value !== null && is_numeric($value))
                 {
                     try
                     {
-                        $value = ExcelDate::excelToDateTimeObject($value)->format('Y-m-d');
+                        if (ExcelDate::isDateTime($cell))
+                        {
+                            $value = ExcelDate::excelToDateTimeObject($value)->format('Y-m-d');
+                        }
                     }
-                    catch (\Exception $e)
+                    catch (\Throwable $e)
                     {
-                        // biarkan nilai mentah
+                        // Biarkan nilai mentah agar dapat diperiksa pada tahap mapping.
                     }
                 }
                 elseif (is_object($value))
                 {
-                    $value = (string) $value;
+                    // Jangan memaksa objek non-tanggal menjadi string.
+                    // Nilai yang tidak dikenal dianggap kosong agar satu sel
+                    // tidak menggagalkan pembacaan seluruh workbook.
+                    $value = method_exists($value, '__toString')
+                        ? (string) $value
+                        : '';
                 }
 
                 if (is_string($value))
