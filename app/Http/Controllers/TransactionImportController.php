@@ -443,10 +443,10 @@ class TransactionImportController extends Controller
                         $messages = collect($e->errors())->flatten()->all();
                         $error = count($messages) ? $messages[0] : 'Data tidak valid.';
                     }
-                    catch (\Exception $e)
+                    catch (\Throwable $e)
                     {
                         report($e);
-                        $error = 'Terjadi kesalahan saat menyimpan transaksi.';
+                        $error = 'Gagal menyimpan: ' . $e->getMessage();
                     }
                 }
 
@@ -466,14 +466,20 @@ class TransactionImportController extends Controller
                 DB::commit();
             }
         }
-        catch (\Exception $e)
+        catch (\Throwable $e)
         {
-            DB::rollBack();
+            if (DB::transactionLevel() > 0)
+            {
+                DB::rollBack();
+            }
+
             report($e);
 
             return redirect()
                 ->route('transaction.import')
-                ->withErrors(['file' => 'Import gagal diproses. Tidak ada transaksi yang disimpan. Silakan coba kembali.']);
+                ->withErrors([
+                    'file' => 'Import gagal diproses: ' . $e->getMessage() . ' Tidak ada transaksi yang disimpan. Periksa data dan coba kembali.'
+                ]);
         }
 
         if (count($errorsById) === 0)
@@ -498,10 +504,18 @@ class TransactionImportController extends Controller
         }
         unset($row);
 
+        $failureMessages = [];
+
+        foreach ($errorsById as $rowId => $message)
+        {
+            $failureMessages[] = 'Baris import #' . $rowId . ': ' . $message;
+        }
+
         return $this->review($todo, [], [
             'imported' => 0,
             'failed' => count($errorsById),
-            'rolled_back' => true
+            'rolled_back' => true,
+            'messages' => $failureMessages
         ]);
     }
 
