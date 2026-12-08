@@ -11,7 +11,7 @@ use App\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Maatwebsite\ExcelFacades\Excel;
+use Maatwebsite\Excel\Facades\Excel;
 
 /**
  * Import transaksi dari Excel/CSV.
