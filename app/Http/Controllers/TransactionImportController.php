@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Category;
+use App\Imports\TransactionGridImport;
 use App\Services\TransactionService;
 use App\Transaction;
 use App\User;
@@ -782,7 +783,7 @@ class TransactionImportController extends Controller
         // Gunakan Laravel Excel (Maatwebsite) untuk membaca workbook.
         // Package ini mengelola proses pembacaan melalui PhpSpreadsheet
         // dengan versi dependensi yang kompatibel dengan PHP 7.4.
-        $sheets = Excel::toArray(new \stdClass(), $path);
+        $sheets = Excel::toArray(new TransactionGridImport(), $path);
 
         if (empty($sheets) || !isset($sheets[0]) || !is_array($sheets[0]))
         {
