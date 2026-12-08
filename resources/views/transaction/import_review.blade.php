@@ -27,16 +27,26 @@
     @endif
 
     @if(!empty($flash['rolled_back']))
-        <div class="transaction-alert transaction-alert-error">
+        <div class="transaction-alert transaction-alert-error" role="alert" aria-live="assertive">
             <div class="transaction-alert-icon">!</div>
-            <div>Belum ada transaksi yang disimpan. Seluruh proses dibatalkan karena ada baris yang tidak valid. Perbaiki baris bermasalah, lalu kirim ulang.</div>
+            <div>
+                <strong>Import dibatalkan. Tidak ada transaksi yang disimpan.</strong>
+                <div>{{ $flash['failed'] }} baris menyebabkan proses gagal. Periksa rincian kesalahan berikut, perbaiki, lalu impor kembali.</div>
+                @if(!empty($flash['messages']))
+                    <ul class="imp-alert-list">
+                        @foreach($flash['messages'] as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
         </div>
     @endif
 
-    @if(!empty($flash['failed']))
-        <div class="transaction-alert transaction-alert-error">
+    @if(!empty($flash['failed']) && empty($flash['rolled_back']))
+        <div class="transaction-alert transaction-alert-error" role="alert" aria-live="assertive">
             <div class="transaction-alert-icon">!</div>
-            <div>{{ $flash['failed'] }} baris gagal disimpan dan ditampilkan di bawah beserta alasannya. Perbaiki lalu impor lagi.</div>
+            <div>{{ $flash['failed'] }} baris gagal disimpan. Periksa pesan kesalahan pada masing-masing baris.</div>
         </div>
     @endif
 
