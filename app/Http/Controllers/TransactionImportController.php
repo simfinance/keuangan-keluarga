@@ -661,7 +661,7 @@ class TransactionImportController extends Controller
 
         foreach ($existingTx as $tx)
         {
-            $date = $tx->date instanceof \\DateTimeInterface
+            $date = $tx->date instanceof \DateTimeInterface
                 ? $tx->date->format('Y-m-d')
                 : substr((string) $tx->date, 0, 10);
 
