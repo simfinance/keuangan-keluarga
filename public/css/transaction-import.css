@@ -601,3 +601,30 @@
         padding-right: 28px;
     }
 }
+
+
+.imp-duplicate-notice
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: 12px 0;
+    padding: 13px 16px;
+    border: 1px solid rgba(217, 119, 6, .35);
+    border-radius: 10px;
+    background: rgba(217, 119, 6, .1);
+    color: #f4d49a;
+    font-size: 12px;
+}
+
+.imp-duplicate-notice strong
+{
+    color: #ffd28a;
+    font-size: 13px;
+}
+
+.imp-duplicate-notice span
+{
+    line-height: 1.5;
+}
