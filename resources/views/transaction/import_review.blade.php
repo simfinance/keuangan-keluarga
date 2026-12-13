@@ -725,7 +725,7 @@
             }
 
             markDirty();
-            refreshRow(advancedRow.id);
+            render();
             return;
         }
 
@@ -826,7 +826,7 @@
             }
 
             markDirty();
-            refreshRow(advancedRow.id);
+            render();
             return;
         }
 
