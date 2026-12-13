@@ -646,26 +646,30 @@ class TransactionImportController extends Controller
         $dates = array_column($rows, 'date');
         $min = min($dates);
         $max = max($dates);
+        $walletIds = array_values(array_unique(array_map(function ($row) {
+            return (int) $row['wallet_id'];
+        }, $rows)));
 
-        // 1. Deteksi duplikat terhadap transaksi yang sudah ada (tanggal + nominal + jenis).
+        // Duplikat hanya dibandingkan dengan transaksi yang sudah tersimpan di database.
+        // Kunci pemeriksaan: tanggal, wallet, dan nominal.
         $existing = [];
 
         $existingTx = Transaction::where('family_id', $familyId)
-            ->whereIn('type', ['income', 'expense'])
+            ->whereIn('wallet_id', $walletIds)
             ->whereBetween('date', [$min . ' 00:00:00', $max . ' 23:59:59'])
-            ->get(['date', 'amount', 'type']);
+            ->get(['date', 'amount', 'wallet_id']);
 
         foreach ($existingTx as $tx)
         {
-            $d = $tx->date instanceof \DateTimeInterface
+            $date = $tx->date instanceof \\DateTimeInterface
                 ? $tx->date->format('Y-m-d')
                 : substr((string) $tx->date, 0, 10);
 
-            $key = $d . '|' . (int) $tx->amount . '|' . $tx->type;
-            $existing[$key] = (isset($existing[$key]) ? $existing[$key] : 0) + 1;
+            $key = $date . '|' . (int) $tx->wallet_id . '|' . (int) $tx->amount;
+            $existing[$key] = true;
         }
 
-        // 2. Kategori valid + riwayat keterangan -> kategori.
+        // Kategori valid + riwayat keterangan -> kategori.
         $categories = Category::where('family_id', $familyId)
             ->whereIn('type', ['income', 'expense'])
             ->get(['id', 'nama', 'type']);
@@ -712,25 +716,13 @@ class TransactionImportController extends Controller
             }
         }
 
-        $seenInFile = [];
-
         foreach ($rows as &$row)
         {
-            $dupKey = $row['date'] . '|' . $row['amount'] . '|' . $row['type'];
+            $dupKey = $row['date'] . '|' . (int) $row['wallet_id'] . '|' . (int) $row['amount'];
+            $row['dup'] = !empty($existing[$dupKey]);
 
-            if (!empty($existing[$dupKey]))
-            {
-                $existing[$dupKey]--;
-                $row['dup'] = true;
-                $row['skip'] = true;
-            }
-            elseif (!empty($seenInFile[$dupKey]))
-            {
-                $row['dup'] = true;
-                $row['skip'] = true;
-            }
-
-            $seenInFile[$dupKey] = true;
+            // Duplikat hanya peringatan. Tidak otomatis dilewati atau ditolak.
+            $row['skip'] = false;
 
             $norm = $this->normalize($row['notes']);
             $suggested = null;
