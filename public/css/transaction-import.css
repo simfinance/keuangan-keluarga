@@ -445,3 +445,69 @@
         flex-basis: 100%;
     }
 }
+
+
+/* Layout desktop/tablet untuk import massal */
+.imp-page
+{
+    width: 100%;
+    max-width: none;
+}
+
+.imp-page .imp-scroll
+{
+    max-height: 68vh;
+    overflow: auto;
+}
+
+.imp-page .imp-table
+{
+    min-width: 1450px;
+    font-size: 12px;
+}
+
+.imp-page .imp-table th,
+.imp-page .imp-table td
+{
+    padding: 11px 12px;
+}
+
+.imp-page .imp-table select,
+.imp-page .imp-table input[type="text"]
+{
+    min-height: 40px;
+    max-width: 210px;
+}
+
+.imp-page .imp-toolbar
+{
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+    padding: 10px;
+    border: 1px solid rgba(119, 164, 204, .14);
+    border-radius: 12px;
+    background: rgba(10, 25, 43, .96);
+    backdrop-filter: blur(10px);
+}
+
+@media (min-width: 1200px)
+{
+    .imp-page .imp-table
+    {
+        min-width: 1600px;
+    }
+}
+
+@media (max-width: 900px)
+{
+    .imp-page .imp-toolbar
+    {
+        position: static;
+    }
+
+    .imp-page .imp-scroll
+    {
+        max-height: 62vh;
+    }
+}
