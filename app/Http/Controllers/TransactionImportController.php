@@ -23,8 +23,8 @@ use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
  *  3. map()     -> bangun baris, auto-saran kategori, deteksi duplikat, tampilkan halaman review
  *  4. confirm() -> simpan baris satu per satu lewat TransactionService (validasi saldo tetap berlaku)
  *
- * Hanya mendukung jenis income & expense. Perpindahan dana, perubahan kepemilikan,
- * dan hutang/piutang tetap dibuat lewat form transaksi biasa.
+ * Mendukung seluruh jenis transaksi melalui TransactionService, termasuk alokasi
+ * beberapa pemilik dana dan pencatatan hutang/piutang.
  */
 class TransactionImportController extends Controller
 {
@@ -368,10 +368,13 @@ class TransactionImportController extends Controller
                 'date' => isset($row['date']) && is_string($row['date']) ? $row['date'] : '',
                 'notes' => mb_substr(trim(isset($row['notes']) && is_string($row['notes']) ? $row['notes'] : ''), 0, 1000),
                 'amount' => (int) (isset($row['amount']) ? $row['amount'] : 0),
-                'type' => in_array($type, ['income', 'expense'], true) ? $type : '',
+                'type' => in_array($type, ['income', 'expense', 'wallet_transfer', 'ownership_transfer'], true) ? $type : '',
                 'wallet_id' => (int) (isset($row['wallet_id']) ? $row['wallet_id'] : 0),
+                'destination_wallet_id' => (int) (isset($row['destination_wallet_id']) ? $row['destination_wallet_id'] : 0),
                 'category_id' => (int) (isset($row['category_id']) ? $row['category_id'] : 0),
                 'owner_id' => (int) (isset($row['owner_id']) ? $row['owner_id'] : 0),
+                'allocations' => isset($row['allocations']) && is_array($row['allocations']) ? $row['allocations'] : [],
+                'debt' => isset($row['debt']) && is_array($row['debt']) ? $row['debt'] : null,
                 'skip' => !empty($row['skip']),
                 'dup' => false,
                 'sug' => false,
@@ -423,17 +426,12 @@ class TransactionImportController extends Controller
                             'type' => $row['type'],
                             'wallet_id' => $row['wallet_id'],
                             'category_id' => $row['category_id'],
+                            'destination_wallet_id' => $row['destination_wallet_id'],
                             'amount' => $row['amount'],
                             'date' => $row['date'],
                             'notes' => $row['notes'],
-                            'allocations' => [
-                                [
-                                    'user_id' => $row['owner_id'],
-                                    'direction' => $row['type'] === 'income' ? 'credit' : 'debit',
-                                    'amount' => $row['amount'],
-                                    'notes' => null
-                                ]
-                            ]
+                            'allocations' => $this->normalizeAllocations($row),
+                            'debt' => $row['debt']
                         ], $user);
 
                         $imported++;
@@ -612,7 +610,7 @@ class TransactionImportController extends Controller
             ->all();
 
         $categories = Category::where('family_id', $familyId)
-            ->whereIn('type', ['income', 'expense'])
+            ->whereIn('type', ['income', 'expense', 'wallet_transfer', 'ownership_transfer'])
             ->orderBy('type')
             ->orderBy('nama')
             ->get(['id', 'nama', 'type'])
@@ -810,12 +808,96 @@ class TransactionImportController extends Controller
             return 'Kategori belum dipilih.';
         }
 
-        if ($row['owner_id'] <= 0)
+        if ($row['type'] === 'wallet_transfer')
+        {
+            if ($row['destination_wallet_id'] <= 0)
+            {
+                return 'Wallet tujuan belum dipilih.';
+            }
+
+            if ($row['destination_wallet_id'] === $row['wallet_id'])
+            {
+                return 'Wallet sumber dan tujuan tidak boleh sama.';
+            }
+        }
+
+        if (in_array($row['type'], ['income', 'expense'], true) && $row['owner_id'] <= 0 && empty($row['allocations']))
         {
             return 'Pemilik dana belum dipilih.';
         }
 
+        if (in_array($row['type'], ['wallet_transfer', 'ownership_transfer'], true) && empty($row['allocations']))
+        {
+            return 'Pemilik sumber dan pemilik tujuan harus ditentukan.';
+        }
+
         return null;
+    }
+
+    private function normalizeAllocations(array $row)
+    {
+        $type = $row['type'];
+        $allocations = [];
+
+        if (in_array($type, ['income', 'expense'], true))
+        {
+            foreach ($row['allocations'] as $allocation)
+            {
+                if (!is_array($allocation))
+                {
+                    continue;
+                }
+
+                $userId = (int) ($allocation['user_id'] ?? 0);
+                $amount = (int) ($allocation['amount'] ?? 0);
+
+                if ($userId > 0 && $amount > 0)
+                {
+                    $allocations[] = [
+                        'user_id' => $userId,
+                        'direction' => $type === 'income' ? 'credit' : 'debit',
+                        'amount' => $amount,
+                        'notes' => isset($allocation['notes']) ? mb_substr((string) $allocation['notes'], 0, 255) : null
+                    ];
+                }
+            }
+
+            if (empty($allocations) && $row['owner_id'] > 0)
+            {
+                $allocations[] = [
+                    'user_id' => $row['owner_id'],
+                    'direction' => $type === 'income' ? 'credit' : 'debit',
+                    'amount' => $row['amount'],
+                    'notes' => null
+                ];
+            }
+
+            return $allocations;
+        }
+
+        foreach ($row['allocations'] as $allocation)
+        {
+            if (!is_array($allocation))
+            {
+                continue;
+            }
+
+            $userId = (int) ($allocation['user_id'] ?? 0);
+            $amount = (int) ($allocation['amount'] ?? 0);
+            $direction = $allocation['direction'] ?? '';
+
+            if ($userId > 0 && $amount > 0 && in_array($direction, ['debit', 'credit'], true))
+            {
+                $allocations[] = [
+                    'user_id' => $userId,
+                    'direction' => $direction,
+                    'amount' => $amount,
+                    'notes' => isset($allocation['notes']) ? mb_substr((string) $allocation['notes'], 0, 255) : null
+                ];
+            }
+        }
+
+        return $allocations;
     }
 
     /* ------------------------------------------------------------------
