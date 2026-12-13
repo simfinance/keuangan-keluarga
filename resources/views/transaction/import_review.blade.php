@@ -869,10 +869,6 @@
             debt.arah = r.type === 'expense' ? 'piutang' : 'hutang';
         }
 
-        delete debt.mode;
-        delete debt.family_user_id;
-        delete debt.external_relation;
-
         return debt;
     }
 
@@ -901,7 +897,7 @@
             });
 
             render();
-            toast(todo + ' baris belum lengkap. Isi kategori/pemilik atau lewati barisnya.');
+            toast(todo + ' baris belum lengkap. Periksa detail transaksi, alokasi, wallet, kategori, atau hutang/piutang.');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
