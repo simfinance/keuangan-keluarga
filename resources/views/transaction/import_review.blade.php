@@ -15,7 +15,7 @@
         <div>
             <span class="transaction-eyebrow">IMPORT</span>
             <h1>Periksa &amp; Lengkapi Data</h1>
-            <p>Atur kategori dan pemilik dana. Centang beberapa baris lalu isi sekaligus dari bilah di atas tabel.</p>
+            <p>Lengkapi transaksi seperti input manual. Pengaturan tambahan tersedia per baris, sementara pengaturan umum dapat diterapkan ke banyak baris sekaligus.</p>
         </div>
     </div>
 
@@ -91,6 +91,8 @@
                 <option value="">Jenis…</option>
                 <option value="income">Pemasukan</option>
                 <option value="expense">Pengeluaran</option>
+                <option value="wallet_transfer">Pindah wallet</option>
+                <option value="ownership_transfer">Alih kepemilikan</option>
             </select>
 
             <select id="bulkWallet"></select>
@@ -192,7 +194,7 @@
     var rows = D.rows;
     var byId = {};
     var catById = {};
-    var catsByType = { income: [], expense: [] };
+    var catsByType = { income: [], expense: [], wallet_transfer: [], ownership_transfer: [] };
     var state = { filter: 'all', q: '' };
     var dirty = false;
 
@@ -283,6 +285,8 @@
             '<td><select class="js-type">' +
                 '<option value="income"' + (r.type === 'income' ? ' selected' : '') + '>Pemasukan</option>' +
                 '<option value="expense"' + (r.type === 'expense' ? ' selected' : '') + '>Pengeluaran</option>' +
+                '<option value="wallet_transfer"' + (r.type === 'wallet_transfer' ? ' selected' : '') + '>Pindah wallet</option>' +
+                '<option value="ownership_transfer"' + (r.type === 'ownership_transfer' ? ' selected' : '') + '>Alih kepemilikan</option>' +
             '</select></td>' +
             '<td><select class="js-wallet' + (!r.wallet_id && !r.skip ? ' is-empty' : '') + '">' +
                 options(D.wallets, r.wallet_id, 'Pilih wallet') + '</select></td>' +
@@ -409,7 +413,7 @@
     function buildBulk() {
         var cat = '<option value="">Kategori…</option>';
 
-        [['income', 'Pemasukan'], ['expense', 'Pengeluaran']].forEach(function (g) {
+        [['income', 'Pemasukan'], ['expense', 'Pengeluaran'], ['wallet_transfer', 'Pindah wallet'], ['ownership_transfer', 'Alih kepemilikan']].forEach(function (g) {
             cat += '<optgroup label="' + g[1] + '">' + options(catsByType[g[0]], '', '') + '</optgroup>';
         });
 
@@ -598,6 +602,8 @@
 
         if (cls.contains('js-type')) {
             r.type = e.target.value;
+            r.allocations = [];
+            r.debt = null;
 
             if (r.category_id && catById[r.category_id] && catById[r.category_id].type !== r.type) {
                 r.category_id = null;
@@ -683,8 +689,11 @@
                 amount: r.amount,
                 type: r.type,
                 wallet_id: r.wallet_id,
+                destination_wallet_id: r.destination_wallet_id || null,
                 category_id: r.category_id,
                 owner_id: r.owner_id,
+                allocations: r.allocations || [],
+                debt: r.debt || null,
                 skip: !!r.skip
             };
         });
