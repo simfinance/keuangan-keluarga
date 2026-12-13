@@ -9,7 +9,7 @@
 
 @section('content')
 
-<div class="transaction-page">
+<div class="transaction-page imp-page">
 
     <div class="transaction-header">
         <div>
