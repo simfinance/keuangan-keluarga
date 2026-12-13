@@ -259,7 +259,7 @@
             return true;
         }
 
-        if (r.debt) {
+        if (r.debt && r.type !== 'wallet_transfer' && r.type !== 'ownership_transfer') {
             if (r.debt.mode === 'external') {
                 return !r.debt.family_user_id || !r.debt.pihak_nama;
             }
@@ -584,6 +584,9 @@
         if (v) {
             selectedRows().forEach(function (r) {
                 r.owner_id = parseInt(v, 10);
+                if (r.allocations.length <= 1) {
+                    r.allocations = [{ user_id: r.owner_id, amount: r.amount }];
+                }
             });
 
             finishBulk(this);
@@ -746,8 +749,12 @@
             r.destination_wallet_id = null;
             r.transfer_from_owner = '';
             r.transfer_to_owner = '';
-            r.allocations = [];
             r.debt = null;
+            if (r.type === 'income' || r.type === 'expense') {
+                r.allocations = r.owner_id ? [{ user_id: r.owner_id, amount: r.amount }] : [];
+            } else {
+                r.allocations = [];
+            }
 
             if (r.category_id && catById[r.category_id] && catById[r.category_id].type !== r.type) {
                 r.category_id = null;
@@ -761,6 +768,9 @@
             r.sug = false;
         } else if (cls.contains('js-owner')) {
             r.owner_id = e.target.value ? parseInt(e.target.value, 10) : null;
+            if (r.allocations.length <= 1) {
+                r.allocations = r.owner_id ? [{ user_id: r.owner_id, amount: r.amount }] : [];
+            }
         } else {
             return;
         }
