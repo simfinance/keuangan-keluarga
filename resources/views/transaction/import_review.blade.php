@@ -68,6 +68,12 @@
     </ol>
 
     {{-- FILTER / RINGKASAN --}}
+    <div class="imp-duplicate-notice" id="impDuplicateNotice" role="status" aria-live="polite" style="display: none;">
+        <strong>Ada kemungkinan transaksi duplikat.</strong>
+        <span id="impDuplicateNoticeText"></span>
+        <span>Transaksi tetap dapat diimpor. Periksa tanda pada baris sebelum melanjutkan.</span>
+    </div>
+
     <div class="imp-chips" id="impChips">
         <button type="button" class="imp-chip is-active" data-filter="all">Semua <b id="cAll">0</b></button>
         <button type="button" class="imp-chip" data-filter="todo">Perlu dilengkapi <b id="cTodo">0</b></button>
@@ -476,6 +482,11 @@
         document.getElementById('cTodo').textContent = todo;
         document.getElementById('cOk').textContent = ok;
         document.getElementById('cDup').textContent = dup;
+
+        var duplicateNotice = document.getElementById('impDuplicateNotice');
+        duplicateNotice.style.display = dup > 0 ? 'flex' : 'none';
+        document.getElementById('impDuplicateNoticeText').textContent =
+            dup > 0 ? dup + ' baris memiliki tanggal, wallet, dan nominal yang cocok dengan transaksi di database.' : '';
         document.getElementById('cSkip').textContent = skip;
 
         document.getElementById('impSubmitLabel').textContent = go > 0
@@ -751,12 +762,6 @@
             return;
         }
 
-        if (cls.contains('js-advanced')) {
-            r.expanded = !r.expanded;
-            refreshRow(r.id);
-            return;
-        }
-
         if (cls.contains('js-type')) {
             r.type = e.target.value;
             r.allocations = [];
@@ -840,6 +845,15 @@
             }
 
             markDirty();
+            render();
+            return;
+        }
+
+        var detailButton = e.target.closest('.js-advanced');
+
+        if (detailButton) {
+            var detailRow = byId[detailButton.closest('tr[data-id]').dataset.id];
+            detailRow.expanded = !detailRow.expanded;
             render();
             return;
         }
