@@ -558,6 +558,16 @@
 
         selectedRows().forEach(function (r) {
             r.type = type;
+            r.debt = null;
+            r.destination_wallet_id = null;
+            r.transfer_from_owner = '';
+            r.transfer_to_owner = '';
+
+            if (type === 'income' || type === 'expense') {
+                r.allocations = r.owner_id ? [{ user_id: r.owner_id, amount: r.amount }] : [];
+            } else {
+                r.allocations = [];
+            }
 
             if (r.category_id && catById[r.category_id] && catById[r.category_id].type !== type) {
                 r.category_id = null;
