@@ -373,6 +373,8 @@ class TransactionImportController extends Controller
                 'destination_wallet_id' => (int) (isset($row['destination_wallet_id']) ? $row['destination_wallet_id'] : 0),
                 'category_id' => (int) (isset($row['category_id']) ? $row['category_id'] : 0),
                 'owner_id' => (int) (isset($row['owner_id']) ? $row['owner_id'] : 0),
+                'transfer_from_owner' => (int) (isset($row['transfer_from_owner']) ? $row['transfer_from_owner'] : 0),
+                'transfer_to_owner' => (int) (isset($row['transfer_to_owner']) ? $row['transfer_to_owner'] : 0),
                 'allocations' => isset($row['allocations']) && is_array($row['allocations']) ? $row['allocations'] : [],
                 'debt' => isset($row['debt']) && is_array($row['debt']) ? $row['debt'] : null,
                 'skip' => !empty($row['skip']),
