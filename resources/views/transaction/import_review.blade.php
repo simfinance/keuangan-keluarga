@@ -200,6 +200,15 @@
 
     rows.forEach(function (r) {
         r.sel = false;
+        r.expanded = false;
+        r.destination_wallet_id = r.destination_wallet_id || null;
+        r.transfer_from_owner = r.transfer_from_owner || '';
+        r.transfer_to_owner = r.transfer_to_owner || '';
+        r.allocations = Array.isArray(r.allocations) ? r.allocations : [];
+        if (!r.allocations.length && r.owner_id) {
+            r.allocations.push({ user_id: r.owner_id, amount: r.amount });
+        }
+        r.debt = r.debt || null;
         byId[r.id] = r;
     });
 
@@ -229,7 +238,37 @@
     }
 
     function incomplete(r) {
-        return !r.wallet_id || !r.category_id || !r.owner_id;
+        if (!r.wallet_id || !r.category_id) {
+            return true;
+        }
+
+        if (r.type === 'wallet_transfer' && (!r.destination_wallet_id || String(r.destination_wallet_id) === String(r.wallet_id))) {
+            return true;
+        }
+
+        if (r.type === 'wallet_transfer' || r.type === 'ownership_transfer') {
+            return !r.transfer_from_owner || !r.transfer_to_owner ||
+                String(r.transfer_from_owner) === String(r.transfer_to_owner);
+        }
+
+        var total = (r.allocations || []).reduce(function (sum, allocation) {
+            return sum + Number(allocation.amount || 0);
+        }, 0);
+
+        if (!r.allocations.length || total !== Number(r.amount)) {
+            return true;
+        }
+
+        if (r.debt) {
+            if (r.debt.mode === 'external') {
+                return !r.debt.family_user_id || !r.debt.pihak_nama;
+            }
+
+            return !r.debt.debitur || !r.debt.kreditur ||
+                String(r.debt.debitur) === String(r.debt.kreditur);
+        }
+
+        return false;
     }
 
     function toast(message) {
@@ -294,8 +333,70 @@
                 options(cats, r.category_id, 'Pilih kategori') + '</select></td>' +
             '<td><select class="js-owner' + (!r.owner_id && !r.skip ? ' is-empty' : '') + '">' +
                 options(D.users, r.owner_id, 'Pilih pemilik') + '</select></td>' +
-            '<td><button type="button" class="imp-btn js-skip">' + (r.skip ? 'Sertakan' : 'Lewati') + '</button></td>' +
-        '</tr>';
+            '<td><button type="button" class="imp-btn js-advanced">' + (r.expanded ? 'Tutup' : 'Detail') + '</button> ' +
+                '<button type="button" class="imp-btn js-skip">' + (r.skip ? 'Sertakan' : 'Lewati') + '</button></td>' +
+        '</tr>' + (r.expanded ? advancedHtml(r) : '');
+    }
+
+    function advancedHtml(r) {
+        var html = '<tr class="imp-advanced-row" data-advanced-id="' + r.id + '"><td colspan="10">' +
+            '<div class="imp-advanced-panel">';
+
+        if (r.type === 'wallet_transfer' || r.type === 'ownership_transfer') {
+            if (r.type === 'wallet_transfer') {
+                html += '<label>Wallet tujuan<select class="js-destination">' +
+                    options(D.wallets, r.destination_wallet_id, 'Pilih wallet tujuan') + '</select></label>';
+            }
+
+            html += '<label>Pemilik sumber<select class="js-transfer-from">' +
+                options(D.users, r.transfer_from_owner, 'Pilih pemilik sumber') + '</select></label>' +
+                '<label>Pemilik tujuan<select class="js-transfer-to">' +
+                options(D.users, r.transfer_to_owner, 'Pilih pemilik tujuan') + '</select></label>';
+        } else {
+            html += '<strong>Alokasi pemilik dana</strong>';
+
+            (r.allocations || []).forEach(function (allocation, index) {
+                html += '<div class="imp-allocation-item">' +
+                    '<select class="js-allocation-user" data-index="' + index + '">' +
+                    options(D.users, allocation.user_id, 'Pilih pemilik') + '</select>' +
+                    '<input type="number" min="1" class="js-allocation-amount" data-index="' + index + '" value="' + esc(allocation.amount) + '">' +
+                    '<button type="button" class="imp-btn js-allocation-remove" data-index="' + index + '">Hapus</button></div>';
+            });
+
+            html += '<button type="button" class="imp-btn js-allocation-add">+ Tambah pemilik</button>' +
+                '<span class="imp-field-help">Total seluruh alokasi harus sama dengan ' + money(r.amount) + '.</span>';
+        }
+
+        html += '<div class="imp-debt-settings"><label><input type="checkbox" class="js-debt-toggle"' +
+            (r.debt ? ' checked' : '') + '> Catat hutang/piutang</label>';
+
+        if (r.debt) {
+            html += '<label>Jenis pihak<select class="js-debt-mode">' +
+                '<option value="internal"' + (r.debt.mode !== 'external' ? ' selected' : '') + '>Antar keluarga</option>' +
+                '<option value="external"' + (r.debt.mode === 'external' ? ' selected' : '') + '>Pihak luar</option></select></label>';
+
+            if (r.debt.mode === 'external') {
+                html += '<label>Relasi<select class="js-debt-relation">' +
+                    '<option value="family_borrows">Keluarga berutang</option>' +
+                    '<option value="family_lends">Keluarga memberi pinjaman</option></select></label>' +
+                    '<label>Anggota keluarga<select class="js-debt-family">' +
+                    options(D.users, r.debt.family_user_id, 'Pilih anggota') + '</select></label>' +
+                    '<label>Nama pihak luar<input type="text" class="js-debt-party" value="' + esc(r.debt.pihak_nama || '') + '"></label>';
+            } else if (r.type === 'income' || r.type === 'expense') {
+                html += '<label>Debitur<select class="js-debt-debitur">' +
+                    options(D.users, r.debt.debitur, 'Pilih debitur') + '</select></label>' +
+                    '<label>Kreditur<select class="js-debt-kreditur">' +
+                    options(D.users, r.debt.kreditur, 'Pilih kreditur') + '</select></label>';
+            } else {
+                html += '<span class="imp-field-help">Debitur mengikuti pemilik tujuan dan kreditur mengikuti pemilik sumber.</span>';
+            }
+
+            html += '<label>Jatuh tempo<input type="date" class="js-debt-due" value="' + esc(r.debt.due_date || '') + '"></label>' +
+                '<label>Keterangan<input type="text" maxlength="255" class="js-debt-description" value="' + esc(r.debt.deskripsi || '') + '"></label>';
+        }
+
+        html += '</div></div></td></tr>';
+        return html;
     }
 
     function matchesFilter(r) {
@@ -600,6 +701,12 @@
             return;
         }
 
+        if (cls.contains('js-advanced')) {
+            r.expanded = !r.expanded;
+            refreshRow(r.id);
+            return;
+        }
+
         if (cls.contains('js-type')) {
             r.type = e.target.value;
             r.allocations = [];
@@ -650,6 +757,28 @@
         refreshRow(r.id);
     });
 
+    function buildDebtPayload(r) {
+        var debt = Object.assign({}, r.debt);
+
+        if (r.type === 'wallet_transfer' || r.type === 'ownership_transfer') {
+            debt.debitur = Number(r.transfer_to_owner || 0);
+            debt.kreditur = Number(r.transfer_from_owner || 0);
+            debt.arah = 'hutang';
+        } else if (debt.mode === 'external') {
+            debt.debitur = debt.external_relation === 'family_borrows' ? Number(debt.family_user_id || 0) : null;
+            debt.kreditur = debt.external_relation === 'family_lends' ? Number(debt.family_user_id || 0) : null;
+            debt.arah = r.type === 'expense' ? 'piutang' : 'hutang';
+        } else {
+            debt.arah = r.type === 'expense' ? 'piutang' : 'hutang';
+        }
+
+        delete debt.mode;
+        delete debt.family_user_id;
+        delete debt.external_relation;
+
+        return debt;
+    }
+
     /* ---------- simpan ---------- */
 
     document.getElementById('confirmForm').addEventListener('submit', function (e) {
@@ -692,8 +821,20 @@
                 destination_wallet_id: r.destination_wallet_id || null,
                 category_id: r.category_id,
                 owner_id: r.owner_id,
-                allocations: r.allocations || [],
-                debt: r.debt || null,
+                                allocations: r.type === 'wallet_transfer' || r.type === 'ownership_transfer'
+                    ? [
+                        { user_id: r.transfer_from_owner, direction: 'debit', amount: r.amount },
+                        { user_id: r.transfer_to_owner, direction: 'credit', amount: r.amount }
+                    ]
+                    : (r.allocations || []).map(function (allocation) {
+                        return {
+                            user_id: allocation.user_id,
+                            direction: r.type === 'income' ? 'credit' : 'debit',
+                            amount: Number(allocation.amount || 0),
+                            notes: allocation.notes || null
+                        };
+                    }),
+                debt: r.debt ? buildDebtPayload(r) : null,
                 skip: !!r.skip
             };
         });
