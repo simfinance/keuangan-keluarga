@@ -2946,11 +2946,15 @@ $allocations = TransactionAllocation::where(
 
                 {
 
-                    throw ValidationException::withMessages([
+                    $owner = WalletOwner::create([
 
-                        'allocations' =>
+                        'wallet_id' => $wallet->id,
 
-                            'Pemilik dana tidak terdaftar pada wallet.'
+                        'user_id' => (int) $allocation['user_id'],
+
+                        'saldo_awal' => 0,
+
+                        'status' => true
 
                     ]);
 
