@@ -1,78 +1,139 @@
-<p align="center"><img src="https://res.cloudinary.com/dtfbvvkyp/image/upload/v1566331377/laravel-logolockup-cmyk-red.svg" width="400"></p>
+# Keuangan Keluarga
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+Aplikasi pencatatan dan pengelolaan keuangan keluarga berbasis web. Aplikasi ini membantu keluarga mencatat transaksi, memantau saldo, mengelola kepemilikan dana pada setiap wallet, serta melihat kondisi keuangan keluarga dalam satu tempat.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### 1. Dashboard dan saldo
+- Melihat ringkasan kondisi keuangan keluarga.
+- Memantau saldo dan informasi keuangan melalui dashboard.
+- Melihat informasi saldo secara terpisah melalui halaman saldo.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 2. Wallet dan kepemilikan dana
+- Membuat dan mengelola beberapa wallet, misalnya rekening bank, uang tunai, atau dompet digital.
+- Menentukan anggota keluarga yang memiliki dana pada setiap wallet.
+- Mencatat saldo awal wallet dan pembagian saldo awal kepada masing-masing pemilik.
+- Mengaktifkan atau menonaktifkan wallet.
+- Memantau saldo berdasarkan wallet dan pemilik dana.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 3. Pencatatan transaksi
+- Mencatat pemasukan dan pengeluaran.
+- Mencatat perpindahan dana antar-wallet.
+- Mencatat perpindahan kepemilikan dana di dalam wallet yang sama.
+- Mengatur kategori transaksi.
+- Mengalokasikan nominal transaksi kepada anggota keluarga yang terkait.
+- Mengubah dan menghapus transaksi dengan tetap menerapkan validasi saldo.
 
-## Learning Laravel
+### 4. Import transaksi
+- Mengimpor transaksi secara massal dari file Excel atau CSV.
+- Memetakan kolom tanggal, keterangan, nominal, wallet, pemilik dana, dan kategori.
+- Meninjau data sebelum disimpan.
+- Memeriksa kemungkinan transaksi duplikat berdasarkan tanggal, wallet, dan nominal.
+- Menampilkan peringatan agar data yang perlu diperiksa dapat ditinjau sebelum konfirmasi import.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 5. Hutang dan piutang
+- Mencatat hutang dan piutang antaranggota keluarga maupun dengan pihak luar.
+- Menyimpan informasi pihak terkait, nominal, tanggal, dan jatuh tempo.
+- Memantau status pelunasan.
+- Mencatat pembayaran hutang atau piutang.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 6. Perencanaan keuangan
+- Membuat rencana pemasukan.
+- Membuat rencana pengeluaran.
+- Menghubungkan realisasi pemasukan dengan transaksi.
+- Membuat target tabungan dan menghubungkannya dengan transaksi terkait.
 
-## Laravel Sponsors
+### 7. Laporan
+- Melihat laporan keuangan keluarga.
+- Melihat mutasi setiap wallet.
+- Melihat mutasi keuangan secara keseluruhan.
+- Melihat ringkasan transaksi berdasarkan kategori.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+### 8. Pengelolaan akun dan data
+- Mengelola profil pengguna.
+- Mengelola kategori transaksi.
+- Mengelola data dalam lingkup keluarga pengguna yang sedang masuk.
+- Menyediakan fitur reset data melalui halaman khusus.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[British Software Development](https://www.britishsoftware.co)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- [UserInsights](https://userinsights.com)
-- [Fragrantica](https://www.fragrantica.com)
-- [SOFTonSOFA](https://softonsofa.com/)
-- [User10](https://user10.com)
-- [Soumettre.fr](https://soumettre.fr/)
-- [CodeBrisk](https://codebrisk.com)
-- [1Forge](https://1forge.com)
-- [TECPRESSO](https://tecpresso.co.jp/)
-- [Runtime Converter](http://runtimeconverter.com/)
-- [WebL'Agence](https://weblagence.com/)
-- [Invoice Ninja](https://www.invoiceninja.com)
-- [iMi digital](https://www.imi-digital.de/)
-- [Earthlink](https://www.earthlink.ro/)
-- [Steadfast Collective](https://steadfastcollective.com/)
-- [We Are The Robots Inc.](https://watr.mx/)
-- [Understand.io](https://www.understand.io/)
-- [Abdel Elrafa](https://abdelelrafa.com)
-- [Hyper Host](https://hyper.host)
-- [Appoly](https://www.appoly.co.uk)
-- [OP.GG](https://op.gg)
+## Teknologi
 
-## Contributing
+Aplikasi ini dibangun menggunakan:
+- **PHP** (kompatibilitas proyek: PHP 7.2.5 atau lebih baru sesuai konfigurasi Composer).
+- **Laravel 7** sebagai framework aplikasi.
+- **MySQL** sebagai basis data (sesuaikan koneksi melalui konfigurasi environment).
+- **Laravel Excel / PhpSpreadsheet** untuk membaca file Excel dan CSV.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Persyaratan
 
-## Code of Conduct
+Pastikan lingkungan pengembangan telah menyediakan:
+- PHP sesuai persyaratan pada `composer.json`.
+- Composer.
+- Database yang didukung Laravel, seperti MySQL.
+- Ekstensi PHP yang dibutuhkan Laravel dan PhpSpreadsheet.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Instalasi
 
-## Security Vulnerabilities
+1. Clone repository:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   ```bash
+   git clone https://github.com/simfinance/keuangan-keluarga.git
+   cd keuangan-keluarga
+   ```
 
-## License
+2. Install dependency:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   ```bash
+   composer install
+   ```
+
+3. Buat file environment:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Pada Windows, file `.env.example` dapat disalin secara manual menjadi `.env`.
+
+4. Atur koneksi database pada file `.env`, terutama:
+   - `DB_DATABASE`
+   - `DB_USERNAME`
+   - `DB_PASSWORD`
+
+5. Buat application key:
+
+   ```bash
+   php artisan key:generate
+   ```
+
+6. Jalankan migrasi database:
+
+   ```bash
+   php artisan migrate
+   ```
+
+7. Jalankan aplikasi untuk lingkungan pengembangan:
+
+   ```bash
+   php artisan serve
+   ```
+
+   Buka alamat lokal yang ditampilkan oleh Artisan pada browser.
+
+## Catatan Pengelolaan Saldo
+
+- Saldo wallet dan saldo masing-masing pemilik dana merupakan bagian penting dari pencatatan transaksi.
+- Transaksi pengeluaran harus memenuhi pemeriksaan kecukupan saldo pemilik dana agar saldo tidak menjadi negatif.
+- Pemilik dana yang belum tercatat pada wallet dapat didaftarkan ketika transaksi tertentu diproses, dengan saldo awal Rp0; pemeriksaan kecukupan saldo tetap berlaku.
+- Perpindahan dana antar-wallet dan perpindahan kepemilikan dana memiliki validasi tersendiri.
+- Import transaksi menggunakan alur layanan transaksi aplikasi agar validasi transaksi tetap diterapkan.
+
+## Keamanan dan Penggunaan
+
+- Halaman pengelolaan utama berada di balik autentikasi pengguna.
+- Data transaksi dan wallet dibatasi berdasarkan keluarga pengguna yang sedang masuk.
+- Jangan membagikan file `.env` atau kredensial database ke repository publik.
+- Lakukan backup database secara berkala, terutama sebelum menjalankan proses reset atau perubahan data dalam jumlah besar.
+
+## Status Dokumentasi
+
+README ini menjelaskan tujuan aplikasi, fitur yang tersedia pada kode aplikasi, teknologi, dan langkah dasar instalasi. Detail konfigurasi server produksi, kebijakan backup, serta alur deployment perlu disesuaikan dengan lingkungan tempat aplikasi dijalankan.
