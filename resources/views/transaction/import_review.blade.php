@@ -255,7 +255,9 @@
             return sum + Number(allocation.amount || 0);
         }, 0);
 
-        if (!r.allocations.length || total !== Number(r.amount)) {
+        if (!r.allocations.length || total !== Number(r.amount) || r.allocations.some(function (allocation) {
+            return !allocation.user_id || Number(allocation.amount || 0) <= 0;
+        })) {
             return true;
         }
 
@@ -373,7 +375,7 @@
         if (r.debt) {
             html += '<label>Jenis pihak<select class="js-debt-mode">' +
                 '<option value="internal"' + (r.debt.mode !== 'external' ? ' selected' : '') + '>Antar keluarga</option>' +
-                '<option value="external"' + (r.debt.mode === 'external' ? ' selected' : '') + '>Pihak luar</option></select></label>';
+                '<option value="external"' + (r.type === 'wallet_transfer' || r.type === 'ownership_transfer' ? ' disabled' : '') + (r.debt.mode === 'external' ? ' selected' : '') + '>Pihak luar</option></select></label>';
 
             if (r.debt.mode === 'external') {
                 html += '<label>Relasi<select class="js-debt-relation">' +
