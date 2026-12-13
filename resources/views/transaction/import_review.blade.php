@@ -1130,10 +1130,10 @@
                     options(D.users, r.debt.family_user_id, 'Pilih anggota') + '</select></label>' +
                     '<label>Nama pihak luar<input type="text" class="js-debt-party" value="' + esc(r.debt.pihak_nama || '') + '"></label>';
             } else if (r.type === 'income' || r.type === 'expense') {
-                html += '<label>Yang berhutang<select class="js-debt-debitur">' +
-                    options(D.users, r.debt.debitur, 'Pilih yang berhutang') + '</select></label>' +
-                    '<label>Yang dihutangi<select class="js-debt-kreditur">' +
-                    options(D.users, r.debt.kreditur, 'Pilih yang dihutangi') + '</select></label>';
+                html += '<label>Orang yang berutang<select class="js-debt-debitur">' +
+                    options(D.users, r.debt.debitur, 'Pilih orang yang berutang') + '</select></label>' +
+                    '<label>Orang yang memberi pinjaman<select class="js-debt-kreditur">' +
+                    options(D.users, r.debt.kreditur, 'Pilih orang yang memberi pinjaman') + '</select></label>';
             } else {
                 html += '<span class="imp-field-help">Yang berhutang mengikuti pemilik tujuan, dan yang dihutangi mengikuti pemilik sumber.</span>';
             }
