@@ -440,18 +440,7 @@
     }
 
     function refreshRow(id) {
-        var tr = tbody.querySelector('tr[data-id="' + id + '"]');
-
-        if (!tr) {
-            return;
-        }
-
-        var holder = document.createElement('tbody');
-
-        holder.innerHTML = rowHtml(byId[id]);
-        tr.replaceWith(holder.firstElementChild);
-
-        updateStats();
+        render();
     }
 
     /* ---------- statistik & seleksi ---------- */
