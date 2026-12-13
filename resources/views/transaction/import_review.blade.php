@@ -378,9 +378,12 @@
                 '<option value="external"' + (r.type === 'wallet_transfer' || r.type === 'ownership_transfer' ? ' disabled' : '') + (r.debt.mode === 'external' ? ' selected' : '') + '>Pihak luar</option></select></label>';
 
             if (r.debt.mode === 'external') {
+                var externalRelation = r.type === 'income' ? 'family_borrows' : 'family_lends';
                 html += '<label>Relasi<select class="js-debt-relation">' +
-                    '<option value="family_borrows"' + (r.debt.external_relation !== 'family_lends' ? ' selected' : '') + '>Keluarga berutang</option>' +
-                    '<option value="family_lends"' + (r.debt.external_relation === 'family_lends' ? ' selected' : '') + '>Keluarga memberi pinjaman</option></select></label>' +
+                    (r.type === 'income'
+                        ? '<option value="family_borrows" selected>Keluarga berutang kepada pihak luar</option>'
+                        : '<option value="family_lends" selected>Keluarga memberi pinjaman kepada pihak luar</option>') +
+                    '</select></label>' +
                     '<label>Anggota keluarga<select class="js-debt-family">' +
                     options(D.users, r.debt.family_user_id, 'Pilih anggota') + '</select></label>' +
                     '<label>Nama pihak luar<input type="text" class="js-debt-party" value="' + esc(r.debt.pihak_nama || '') + '"></label>';
