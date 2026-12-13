@@ -686,6 +686,49 @@
     /* ---------- edit per baris (delegasi event) ---------- */
 
     tbody.addEventListener('change', function (e) {
+        var advanced = e.target.closest('tr[data-advanced-id]');
+
+        if (advanced) {
+            var advancedRow = byId[advanced.dataset.advancedId];
+            var target = e.target;
+            var index = parseInt(target.dataset.index || '-1', 10);
+
+            if (target.classList.contains('js-destination')) {
+                advancedRow.destination_wallet_id = target.value ? parseInt(target.value, 10) : null;
+            } else if (target.classList.contains('js-transfer-from')) {
+                advancedRow.transfer_from_owner = target.value;
+            } else if (target.classList.contains('js-transfer-to')) {
+                advancedRow.transfer_to_owner = target.value;
+            } else if (target.classList.contains('js-allocation-user') && index >= 0) {
+                advancedRow.allocations[index].user_id = target.value;
+            } else if (target.classList.contains('js-debt-toggle')) {
+                advancedRow.debt = target.checked
+                    ? { mode: 'internal', arah: advancedRow.type === 'expense' ? 'piutang' : 'hutang' }
+                    : null;
+            } else if (target.classList.contains('js-debt-mode')) {
+                advancedRow.debt.mode = target.value;
+                advancedRow.debt.debitur = null;
+                advancedRow.debt.kreditur = null;
+                advancedRow.debt.family_user_id = null;
+                advancedRow.debt.pihak_nama = '';
+                advancedRow.debt.external_relation = 'family_borrows';
+            } else if (target.classList.contains('js-debt-relation')) {
+                advancedRow.debt.external_relation = target.value;
+            } else if (target.classList.contains('js-debt-family')) {
+                advancedRow.debt.family_user_id = target.value;
+            } else if (target.classList.contains('js-debt-debitur')) {
+                advancedRow.debt.debitur = target.value;
+            } else if (target.classList.contains('js-debt-kreditur')) {
+                advancedRow.debt.kreditur = target.value;
+            } else if (target.classList.contains('js-debt-due')) {
+                advancedRow.debt.due_date = target.value;
+            }
+
+            markDirty();
+            refreshRow(advancedRow.id);
+            return;
+        }
+
         var tr = e.target.closest('tr');
 
         if (!tr) {
@@ -711,6 +754,11 @@
             r.type = e.target.value;
             r.allocations = [];
             r.debt = null;
+            r.destination_wallet_id = null;
+            r.transfer_from_owner = '';
+            r.transfer_to_owner = '';
+            r.allocations = [];
+            r.debt = null;
 
             if (r.category_id && catById[r.category_id] && catById[r.category_id].type !== r.type) {
                 r.category_id = null;
@@ -733,6 +781,26 @@
     });
 
     tbody.addEventListener('input', function (e) {
+        var advanced = e.target.closest('tr[data-advanced-id]');
+
+        if (advanced) {
+            var advancedRow = byId[advanced.dataset.advancedId];
+            var index = parseInt(e.target.dataset.index || '-1', 10);
+
+            if (e.target.classList.contains('js-allocation-amount') && index >= 0) {
+                advancedRow.allocations[index].amount = Number(e.target.value || 0);
+            } else if (e.target.classList.contains('js-debt-party')) {
+                advancedRow.debt.pihak_nama = e.target.value;
+            } else if (e.target.classList.contains('js-debt-description')) {
+                advancedRow.debt.deskripsi = e.target.value;
+            } else {
+                return;
+            }
+
+            markDirty();
+            return;
+        }
+
         if (!e.target.classList.contains('js-notes')) {
             return;
         }
@@ -744,6 +812,24 @@
     });
 
     tbody.addEventListener('click', function (e) {
+        var addAllocation = e.target.closest('.js-allocation-add');
+        var removeAllocation = e.target.closest('.js-allocation-remove');
+
+        if (addAllocation || removeAllocation) {
+            var advanced = e.target.closest('tr[data-advanced-id]');
+            var advancedRow = byId[advanced.dataset.advancedId];
+
+            if (addAllocation) {
+                advancedRow.allocations.push({ user_id: '', amount: 0 });
+            } else {
+                advancedRow.allocations.splice(parseInt(removeAllocation.dataset.index, 10), 1);
+            }
+
+            markDirty();
+            refreshRow(advancedRow.id);
+            return;
+        }
+
         var btn = e.target.closest('.js-skip');
 
         if (!btn) {
